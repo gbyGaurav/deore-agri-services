@@ -144,10 +144,15 @@ export const ServicesSection: React.FC = () => {
                       </div>
                       <div className="flex items-center justify-between mt-2 pt-2 border-t border-earth-200/50">
                         <span className="text-xs text-agri-600 font-semibold">{t.services.startingFrom}</span>
-                        <span className="text-xs sm:text-sm font-extrabold text-amberGold-600">
+                        <span className="text-xs sm:text-sm font-extrabold text-agri-950">
                           {service.pricingPlaceholder[language]}
                         </span>
                       </div>
+                      {service.pricingNote && (
+                        <div className="mt-1.5 text-[11px] text-emerald-800 font-semibold bg-emerald-50 px-2 py-1 rounded text-center border border-emerald-200/60">
+                          {service.pricingNote[language]}
+                        </div>
+                      )}
                     </div>
                   </div>
 

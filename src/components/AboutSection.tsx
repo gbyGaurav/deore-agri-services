@@ -14,8 +14,8 @@ export const AboutSection: React.FC = () => {
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
               <img
-                src="https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=800&q=80"
-                alt="Agricultural tractor operation"
+                src="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=900&q=80"
+                alt="Bharat Yashwant Deore - Deore Tractor & Agricultural Services"
                 className="w-full h-[400px] sm:h-[480px] object-cover filter brightness-95"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-agri-950/80 via-transparent to-transparent" />

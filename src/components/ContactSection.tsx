@@ -24,13 +24,13 @@ export const ContactSection: React.FC = () => {
 
     let message = '';
     if (language === 'mr') {
-      message = `नमस्कार,\nमला तुमच्या ट्रॅक्टर सेवेबद्दल चौकशी करायची आहे:\n\n🚜 सेवा: ${serviceName}\n🌾 क्षेत्रफळ/काम: ${areaText}\n📍 गाव/पत्ता: ${locationText}${
+      message = `नमस्कार, मी तुमची Deore Tractor & Agricultural Services ही वेबसाइट पाहिली. मला ट्रॅक्टरच्या शेतीकामासाठी माहिती आणि दर जाणून घ्यायचे आहेत:\n\n🚜 सेवा: ${serviceName}\n🌾 क्षेत्रफळ/काम: ${areaText}\n📍 गाव/पत्ता: ${locationText}${
         notes.trim() ? `\n📝 अतिरिक्त माहिती: ${notes.trim()}` : ''
-      }\n\nकृपया यासाठी उपलब्ध तारीख आणि अंदाजे दर सांगावेत. धन्यवाद!`;
+      }\n\nकृपया संपर्क साधावा. धन्यवाद!`;
     } else {
-      message = `Hello,\nI would like to inquire about your tractor services:\n\n🚜 Service: ${serviceName}\n🌾 Area/Work: ${areaText}\n📍 Location: ${locationText}${
+      message = `Hello, I visited your Deore Tractor & Agricultural Services website. I would like to inquire about tractor agricultural operations and rates:\n\n🚜 Service: ${serviceName}\n🌾 Area/Work: ${areaText}\n📍 Location: ${locationText}${
         notes.trim() ? `\n📝 Additional Note: ${notes.trim()}` : ''
-      }\n\nPlease share availability and estimated quotation. Thank you!`;
+      }\n\nPlease get in touch. Thank you!`;
     }
 
     const waUrl = `https://wa.me/${businessConfig.whatsapp.number}?text=${encodeURIComponent(message)}`;
@@ -109,13 +109,15 @@ export const ContactSection: React.FC = () => {
               <h3 className="text-base font-bold text-agri-950 mb-1">{t.contact.locationTitle}</h3>
               <p className="text-xs text-agri-600 mb-3">{t.contact.locationDesc}</p>
               <div className="text-xs font-medium text-agri-800 space-y-1 mb-4">
-                <p>📍 {businessConfig.location.village[language]}, {businessConfig.location.taluka[language]}</p>
-                <p>🚩 {businessConfig.location.district[language]}, {businessConfig.location.state[language]}</p>
+                <p className="font-bold text-agri-950 text-sm">📍 {businessConfig.location.displayText[language]}</p>
+                <p className="text-agri-600">
+                  {language === 'mr' ? 'गाव: लवकरच निश्चित होईल' : 'Village: Pending confirmation'}
+                </p>
                 <p className="text-emerald-700 font-semibold">{businessConfig.location.serviceArea[language]}</p>
               </div>
             </div>
             <div className="pt-2 border-t border-agri-100 text-[11px] text-agri-500 font-medium">
-              {language === 'mr' ? 'परिसरातील सर्व शेतकऱ्यांना सेवा' : 'Serving all local farming zones'}
+              {language === 'mr' ? 'बागलाण व नाशिक परिसरातील सर्व शेतकऱ्यांना सेवा' : 'Serving all farmers across Baglan & Nashik'}
             </div>
           </div>
 
@@ -260,13 +262,13 @@ export const ContactSection: React.FC = () => {
                     <MapPin className="w-6 h-6" />
                   </div>
                   <h4 className="font-extrabold text-sm text-agri-950">
-                    {businessConfig.location.taluka[language]}, {businessConfig.location.district[language]}
+                    {businessConfig.location.displayText[language]}
                   </h4>
-                  <p className="text-xs text-agri-700 font-medium mt-0.5">
-                    {businessConfig.location.state[language]}
+                  <p className="text-xs text-agri-700 font-medium mt-1">
+                    {language === 'mr' ? 'गाव: लवकरच निश्चित होईल' : 'Village: Pending confirmation'}
                   </p>
                   <span className="inline-block mt-2 px-3 py-1 rounded-full bg-white text-[11px] font-bold text-agri-800 border border-agri-300 shadow-sm">
-                    {language === 'mr' ? 'स्थानिक सेवा उपलब्ध' : 'Local Service Available'}
+                    {language === 'mr' ? 'बागलाण व नाशिक परिसर' : 'Baglan & Nashik Region'}
                   </span>
                 </div>
               </div>
@@ -274,10 +276,10 @@ export const ContactSection: React.FC = () => {
 
             {/* Configurable note */}
             <div className="p-4 rounded-xl bg-cream-100 border border-earth-200 text-xs text-earth-800 leading-relaxed">
-              <span className="font-bold">💡 {language === 'mr' ? 'टीप:' : 'Note:'}</span>{' '}
+              <span className="font-bold">📍 {language === 'mr' ? 'टीप:' : 'Location Note:'}</span>{' '}
               {language === 'mr'
-                ? 'नकाशावरील अचूक पत्ता व्यवसाय कॉन्फिगरेशन फाईल (business.ts) मधून एका मिनिटात बदलता येतो.'
-                : 'Exact map coordinates can be updated directly in the configuration file (business.ts).'}
+                ? 'अचूक शेताचे लोकेशन शेतकरी WhatsApp वर थेट शेअर करू शकतात. गावाचे नाव निश्चित झाल्यावर गुगल मॅप पिन अपडेट केला जाईल.'
+                : 'Farmers can share their exact live field location directly via WhatsApp. Map pin will be updated upon village confirmation.'}
             </div>
           </div>
         </div>

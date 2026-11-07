@@ -12,8 +12,8 @@ export const Hero: React.FC = () => {
       <div className="absolute inset-0 z-0">
         {/* High-res tractor working in field background */}
         <img
-          src="https://images.unsplash.com/photo-1592982537447-6f2334863346?auto=format&fit=crop&w=1920&q=85"
-          alt="Tractor plowing field in Maharashtra"
+          src="https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=1920&q=85"
+          alt="Tractor in agricultural field - Deore Tractor Services"
           className="w-full h-full object-cover object-center scale-105 transform animate-subtleZoom filter brightness-95"
         />
         {/* Multi-layer gradient overlay for readability and rich agricultural aesthetic */}

@@ -101,8 +101,8 @@ export const PricingSection: React.FC = () => {
               <div className="mt-4 pt-4 border-t border-amber-200/80 flex flex-wrap items-center justify-between gap-4">
                 <span className="text-xs sm:text-sm text-amber-800 font-semibold">
                   {language === 'mr'
-                    ? 'थेट वडिलांशी फोनवर बोलून आपल्या शेतासाठी विशेष दर ठरवा.'
-                    : 'Call directly to discuss custom requirements and rates for your farm.'}
+                    ? 'थेट भारत यशवंत देवरे यांच्याशी फोनवर बोलून आपल्या शेतासाठी योग्य दर ठरवा.'
+                    : 'Call owner Bharat Yashwant Deore directly to discuss custom rates for your farm.'}
                 </span>
 
                 <a

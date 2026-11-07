@@ -22,7 +22,11 @@ export interface ServiceItem {
     mr: string;
     en: string;
   };
-  defaultRate?: string; // Optional if specific rate provided later
+  pricingNote?: {
+    mr: string;
+    en: string;
+  };
+  defaultRate?: string;
   category: 'field-prep' | 'cultivation' | 'transport';
   imageUrl: string;
   iconName: string;
@@ -42,21 +46,20 @@ export interface BusinessConfig {
     mr: string;
     en: string;
   };
-  // IMPORTANT: Configurable phone & WhatsApp numbers (placeholders until user provides real numbers)
   phone: {
     display: string;
-    raw: string; // e.g. "919876543210" or placeholder "91XXXXXXXXXX"
-    telLink: string;
+    raw: string; // e.g. "9850607813"
+    telLink: string; // tel:+919850607813
   };
   whatsapp: {
-    number: string; // International format without +, e.g. "91XXXXXXXXXX"
+    number: string; // "919850607813"
     prefilledMessage: {
       mr: string;
       en: string;
     };
   };
   location: {
-    village: {
+    district: {
       mr: string;
       en: string;
     };
@@ -64,7 +67,7 @@ export interface BusinessConfig {
       mr: string;
       en: string;
     };
-    district: {
+    village: {
       mr: string;
       en: string;
     };
@@ -72,7 +75,14 @@ export interface BusinessConfig {
       mr: string;
       en: string;
     };
-    pincode: string;
+    country: {
+      mr: string;
+      en: string;
+    };
+    displayText: {
+      mr: string;
+      en: string;
+    };
     serviceArea: {
       mr: string;
       en: string;

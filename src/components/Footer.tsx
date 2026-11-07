@@ -126,10 +126,7 @@ export const Footer: React.FC = () => {
 
               <div className="flex items-start gap-2.5 text-agri-300 pt-1">
                 <MapPin className="w-4 h-4 text-amberGold-400 shrink-0 mt-0.5" />
-                <span>
-                  {businessConfig.location.village[language]}, {businessConfig.location.taluka[language]},{' '}
-                  {businessConfig.location.district[language]}
-                </span>
+                <span>{businessConfig.location.displayText[language]}</span>
               </div>
 
               <div className="flex items-start gap-2.5 text-agri-300">
