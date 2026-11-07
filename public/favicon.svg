@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#1b4332" />
+  <!-- Field lines -->
+  <path d="M6 54 Q 32 48 58 54" stroke="#d4a373" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M10 58 Q 32 52 54 58" stroke="#389765" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  <!-- Tractor Body -->
+  <path d="M18 36 L24 22 H36 V36 H46 V44 H16 V38 Z" fill="#e59e19" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Cabin Window -->
+  <path d="M26 24 H34 V32 H26 Z" fill="#bee3cc" opacity="0.85"/>
+  <!-- Exhaust Pipe -->
+  <path d="M38 18 V26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M38 18 Q 42 16 43 14" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <!-- Large Rear Wheel -->
+  <circle cx="24" cy="42" r="10" fill="#0d251c" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="24" cy="42" r="5" fill="#ca8a04"/>
+  <circle cx="24" cy="42" r="2" fill="#ffffff"/>
+  <!-- Small Front Wheel -->
+  <circle cx="46" cy="44" r="6" fill="#0d251c" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="46" cy="44" r="3" fill="#ca8a04"/>
+  <!-- Sprout/Leaf emblem -->
+  <path d="M42 20 C42 15 48 12 50 12 C50 14 50 20 44 21 Z" fill="#5fb384"/>
+</svg>
