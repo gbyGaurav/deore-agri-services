@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../context/useLanguage';
 import { sendAssistantMessage } from '../config/api';
-import { businessConfig } from '../config/business';
+import { getLocalAssistantReply } from '../config/localAssistant';
 import { Bot, X, Send, Trash2, MessageSquare } from 'lucide-react';
 
 interface ChatMsg {
@@ -52,12 +52,18 @@ export const AssistantWidget: React.FC = () => {
     setInput('');
     setLoading(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 2500);
+
     try {
-      const res = await sendAssistantMessage({
-        message: cleaned,
-        session_id: getSessionId(),
-        language: chatLang,
-      });
+      const res = await sendAssistantMessage(
+        {
+          message: cleaned,
+          session_id: getSessionId(),
+          language: chatLang,
+        },
+        { signal: controller.signal }
+      );
       if (res.session_id) {
         try {
           localStorage.setItem(SESSION_KEY, res.session_id);
@@ -70,12 +76,10 @@ export const AssistantWidget: React.FC = () => {
         { role: 'assistant', text: res.reply, sources: res.sources },
       ]);
     } catch {
-      const fallback =
-        language === 'mr'
-          ? `क्षमस्व, सहायक सर्व्हरशी संपर्क होऊ शकला नाही. कृपया थेट ${businessConfig.phone.display} वर कॉल करा किंवा खालील सेवा विनंती फॉर्म भरा.`
-          : `Unable to reach the assistant right now. Please call ${businessConfig.phone.display} or use the Service Inquiry Form on the page.`;
-      setMessages((prev) => [...prev, { role: 'assistant', text: fallback }]);
+      const localReply = getLocalAssistantReply(cleaned, chatLang);
+      setMessages((prev) => [...prev, { role: 'assistant', text: localReply }]);
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };

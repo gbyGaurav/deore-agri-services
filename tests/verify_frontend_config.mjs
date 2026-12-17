@@ -78,6 +78,11 @@ test('confirmed 7 pricing rates, negotiable notice, trolley rules, and contract 
     fs.readFileSync(path.join(root, 'src/components/ContactSection.tsx'), 'utf8'),
     /offlineFallbackNote|Could not submit inquiry/
   );
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(root, 'src/components/AssistantWidget.tsx'), 'utf8'),
+    /सहायक सर्व्हरशी संपर्क होऊ शकला नाही|Unable to reach the assistant right now/
+  );
+  assert.ok(fs.existsSync(path.join(root, 'src/config/localAssistant.ts')));
   assert.ok(pricingSection.includes('onRequestContract'));
 });
 

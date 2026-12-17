@@ -30,15 +30,19 @@ export interface AssistantChatResponse {
   reference_code?: string | null;
 }
 
-export async function sendAssistantMessage(payload: {
-  message: string;
-  session_id?: string | null;
-  language?: 'mr' | 'en' | 'hinglish';
-}): Promise<AssistantChatResponse> {
+export async function sendAssistantMessage(
+  payload: {
+    message: string;
+    session_id?: string | null;
+    language?: 'mr' | 'en' | 'hinglish';
+  },
+  options?: { signal?: AbortSignal }
+): Promise<AssistantChatResponse> {
   const resp = await fetch(`${API_BASE}/api/assistant/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    signal: options?.signal,
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
