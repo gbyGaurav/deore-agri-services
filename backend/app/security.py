@@ -1,4 +1,4 @@
-"""Password hashing, signed session tokens, phone normalization, and rate limiting."""
+"""Password hashing, signed session tokens, DB-backed revocation, and rate limiting."""
 
 import base64
 import hashlib
@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from app.db import AdminUser, DailyUsage
+from app.db import AdminUser, DailyUsage, RevokedToken
 
 PBKDF2_ITERATIONS = 200_000
 
@@ -40,7 +40,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 def seed_or_sync_admin_user(db: Session, username: str, password: str) -> None:
-    """Idempotently ensure the configured admin user exists and matches current ADMIN_PASSWORD."""
+    """Idempotently ensure configured admin user exists and matches ADMIN_PASSWORD."""
     user = db.query(AdminUser).filter(AdminUser.username == username).first()
     if user is None:
         db.add(AdminUser(username=username, password_hash=hash_password(password)))
@@ -48,6 +48,10 @@ def seed_or_sync_admin_user(db: Session, username: str, password: str) -> None:
     elif not verify_password(password, user.password_hash):
         user.password_hash = hash_password(password)
         db.commit()
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256((token or "").encode("utf-8")).hexdigest()
 
 
 def create_session_token(username: str, secret: str, ttl_seconds: int) -> str:
@@ -62,10 +66,8 @@ def create_session_token(username: str, secret: str, ttl_seconds: int) -> str:
     return f"{b64}.{sig}"
 
 
-def verify_session_token(token: str, secret: str, revoked_tokens: set[str] | None = None) -> str | None:
+def decode_and_verify_token_payload(token: str, secret: str) -> dict | None:
     if not token or "." not in token:
-        return None
-    if revoked_tokens and token in revoked_tokens:
         return None
     b64, sig = token.split(".", 1)
     expected_sig = hmac.new(secret.encode("utf-8"), b64.encode("ascii"), hashlib.sha256).hexdigest()
@@ -79,6 +81,38 @@ def verify_session_token(token: str, secret: str, revoked_tokens: set[str] | Non
         return None
     if int(payload.get("exp", 0)) < int(time.time()):
         return None
+    return payload
+
+
+def revoke_session_token(db: Session, token: str, secret: str, memory_revoked: set[str]) -> None:
+    t_hash = hash_token(token)
+    memory_revoked.add(t_hash)
+    payload = decode_and_verify_token_payload(token, secret)
+    exp_ts = int(payload["exp"]) if payload and payload.get("exp") else int(time.time()) + 3600
+    exp_dt = datetime.fromtimestamp(exp_ts, tz=timezone.utc)
+    exists = db.query(RevokedToken.id).filter(RevokedToken.token_hash == t_hash).first()
+    if not exists:
+        db.add(RevokedToken(token_hash=t_hash, expires_at=exp_dt))
+        db.commit()
+
+
+def verify_session_token(
+    token: str,
+    secret: str,
+    revoked_tokens: set[str] | None = None,
+    db: Session | None = None,
+) -> str | None:
+    payload = decode_and_verify_token_payload(token, secret)
+    if not payload:
+        return None
+    t_hash = hash_token(token)
+    if revoked_tokens and (t_hash in revoked_tokens or token in revoked_tokens):
+        return None
+    if db is not None:
+        if db.query(RevokedToken.id).filter(RevokedToken.token_hash == t_hash).first():
+            if revoked_tokens is not None:
+                revoked_tokens.add(t_hash)
+            return None
     return str(payload.get("sub") or "") or None
 
 

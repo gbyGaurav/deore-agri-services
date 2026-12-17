@@ -11,7 +11,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.assistant import TractorAssistant
 from app.config import Settings, get_settings
-from app.db import create_db_engine, get_db_dependency, init_db, make_session_factory
+from app.db import (
+    create_db_engine,
+    get_db_dependency,
+    init_db,
+    is_sqlite_url,
+    make_session_factory,
+    purge_expired_revoked_tokens,
+)
 from app.kb import TractorKnowledgeBase
 from app.llm import BaseLLMProvider, GeminiProvider
 from app.routes.admin import build_admin_router
@@ -48,15 +55,30 @@ def create_app(
         init_db(engine)
         with session_factory() as db:
             seed_or_sync_admin_user(db, cfg.admin_username, cfg.admin_password)
-        logger.info("Deore Tractor backend initialized", extra={"ai_enabled": cfg.ai_assistant_enabled})
+            purged = purge_expired_revoked_tokens(db)
+        logger.info(
+            "Deore Tractor backend initialized",
+            extra={
+                "environment": cfg.environment,
+                "db_backend": "sqlite" if is_sqlite_url(cfg.database_url) else "postgresql",
+                "ai_enabled": cfg.ai_assistant_enabled,
+                "whatsapp_provider": cfg.whatsapp_provider,
+                "purged_revoked_tokens": purged,
+            },
+        )
         try:
             yield
         finally:
             engine.dispose()
 
+    is_prod = cfg.environment == "production"
     application = FastAPI(
         title="Deore Tractor & Agricultural Services API",
         version="1.0.0",
+        debug=False if is_prod else cfg.debug,
+        docs_url=None if is_prod else "/docs",
+        redoc_url=None if is_prod else "/redoc",
+        openapi_url=None if is_prod else "/openapi.json",
         lifespan=lifespan,
     )
     application.state.settings = cfg

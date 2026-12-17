@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -38,4 +39,34 @@ test('compiled Tailwind CSS includes amberGold shades and animations', () => {
   for (const token of ['amberGold-50', 'amberGold-100', 'amberGold-200', 'amberGold-300', 'amberGold-900', 'animate-fadeIn']) {
     assert.ok(css.includes(token), `Expected compiled CSS to contain ${token}`);
   }
+});
+
+test('Cloudflare Pages SPA fallback has no 404.html in public or dist', () => {
+  assert.equal(fs.existsSync(path.join(root, 'public/404.html')), false);
+  assert.equal(fs.existsSync(path.join(root, 'dist/404.html')), false);
+  assert.equal(fs.existsSync(path.join(root, 'dist/index.html')), true);
+});
+
+test('.gitignore allows KB docs while excluding secrets, databases, and backups', () => {
+  const isIgnored = (relPath) => {
+    try {
+      execFileSync('git', ['check-ignore', '-q', relPath], { cwd: root });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  assert.equal(isIgnored('backend/data/kb/01_business_and_location.md'), false);
+  assert.equal(isIgnored('.env'), true);
+  assert.equal(isIgnored('backend/.env'), true);
+  assert.equal(isIgnored('backend/data/deore_tractor.db'), true);
+  assert.equal(isIgnored('backups/deore_backup.json'), true);
+});
+
+test('backend/render.yaml enforces zero-cost production configuration', () => {
+  const renderYaml = fs.readFileSync(path.join(root, 'backend/render.yaml'), 'utf8');
+  assert.match(renderYaml, /plan:\s*free/);
+  assert.match(renderYaml, /ENVIRONMENT\s*\r?\n\s*value:\s*production/);
+  assert.match(renderYaml, /WHATSAPP_PROVIDER\s*\r?\n\s*value:\s*manual/);
+  assert.match(renderYaml, /AI_ASSISTANT_ENABLED\s*\r?\n\s*value:\s*"false"/);
 });

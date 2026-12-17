@@ -5,12 +5,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Typed application settings loaded from backend/.env."""
+    """Typed application settings loaded from environment variables or backend/.env."""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -18,6 +18,9 @@ class Settings(BaseSettings):
         extra="ignore",
         case_sensitive=False,
     )
+
+    environment: Literal["development", "production"] = "development"
+    debug: bool = False
 
     business_name_en: str = "Deore Tractor & Agricultural Services"
     business_name_mr: str = "देवरे ट्रॅक्टर व कृषी सेवा"
@@ -33,29 +36,29 @@ class Settings(BaseSettings):
     # Admin auth (ADMIN_PASSWORD is required)
     admin_username: str = "admin"
     admin_password: str = Field(..., description="Required admin password; refuses to start if unset.")
-    admin_session_secret: str = Field(default_factory=lambda: secrets.token_hex(32))
+    admin_session_secret: str = Field(default="")
     admin_token_ttl_seconds: int = Field(default=8 * 3600, ge=300)
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    # Storage
+    # Storage: SQLite locally; Neon PostgreSQL URL in production
     database_url: str = "sqlite:///./data/deore_tractor.db"
     kb_docs_dir: str = "./data/kb"
 
-    # WhatsApp (manual default; meta_cloud disabled until configured)
+    # WhatsApp (manual default; meta_cloud disabled in zero-cost mode)
     whatsapp_provider: Literal["manual", "meta_cloud"] = "manual"
     meta_whatsapp_token: SecretStr | None = None
     meta_whatsapp_phone_number_id: str | None = None
     meta_whatsapp_api_version: str = "v21.0"
     meta_whatsapp_template_ack: str = "inquiry_acknowledgement"
 
-    # Owner Email Alerts (optional, disabled until SMTP configured)
+    # Owner Email Alerts (disabled in zero-cost mode)
     owner_notify_email: str = ""
     smtp_host: str = ""
     smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_user: str = ""
     smtp_password: SecretStr | None = None
 
-    # Optional AI Inquiry Assistant (OFF by default; core app works without AI)
+    # Offline Deterministic Inquiry Assistant (AI_ASSISTANT_ENABLED=false in zero-cost mode)
     ai_assistant_enabled: bool = False
     llm_provider: Literal["gemini", "offline"] = "gemini"
     gemini_api_key: SecretStr | None = None
@@ -75,12 +78,19 @@ class Settings(BaseSettings):
             raise ValueError("ADMIN_PASSWORD must be configured and non-empty.")
         return value
 
-    @field_validator("admin_session_secret", mode="before")
-    @classmethod
-    def normalize_session_secret(cls, value: str | None) -> str:
-        if value and str(value).strip():
-            return str(value).strip()
-        return secrets.token_hex(32)
+    @model_validator(mode="after")
+    def ensure_session_secret(self) -> "Settings":
+        secret = (self.admin_session_secret or "").strip()
+        if not secret:
+            if self.environment == "production":
+                raise ValueError(
+                    "ADMIN_SESSION_SECRET must be explicitly configured when ENVIRONMENT=production."
+                )
+            secret = secrets.token_hex(32)
+        self.admin_session_secret = secret
+        if self.environment == "production":
+            self.debug = False
+        return self
 
     @property
     def allowed_origins_list(self) -> list[str]:

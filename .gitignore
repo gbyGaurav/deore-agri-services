@@ -27,12 +27,15 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# Local SQLite database & runtime data
+# Local SQLite database & runtime data (keep tracked KB markdown files)
 *.db
 *.sqlite
 *.sqlite3
 *.bak
-backend/data/
+backend/data/*
+!backend/data/kb/
+backend/backups/
+backups/
 
 # Editor & OS files
 .vscode/*

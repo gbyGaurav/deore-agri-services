@@ -5,17 +5,18 @@ from __future__ import annotations
 import logging
 import re
 import secrets
+import time
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.db import SERVICE_LABELS, Customer, ServiceInquiry, utc_now
+from app.db import SERVICE_LABELS, Customer, ServiceInquiry, check_db_connection, is_sqlite_url, utc_now
 from app.notifications import (
     build_owner_inquiry_wa_message,
     build_wa_me_url,
     create_followup_notification_record,
-    dispatch_inquiry_notifications,
 )
 from app.schemas import AssistantChatRequest, AssistantChatResponse, InquiryCreateRequest
 from app.security import check_and_increment_daily_cap, is_valid_indian_mobile, normalize_indian_phone
@@ -46,13 +47,20 @@ def build_public_router(get_db) -> APIRouter:
     def health_check(request: Request):
         settings = request.app.state.settings
         kb = request.app.state.kb
-        return {
-            "status": "ok",
+        db_ok = check_db_connection(request.app.state.engine)
+        payload = {
+            "status": "ok" if db_ok else "degraded",
+            "database": "ok" if db_ok else "unavailable",
+            "database_backend": "sqlite" if is_sqlite_url(settings.database_url) else "postgresql",
             "business": settings.business_name_en,
             "location": settings.business_location_en,
             "ai_enabled": settings.ai_assistant_enabled,
+            "whatsapp_provider": settings.whatsapp_provider,
             "kb_sources": len(kb.list_sources()),
         }
+        if not db_ok:
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=payload)
+        return payload
 
     @router.get("/business-info")
     def business_info(request: Request):
@@ -68,16 +76,13 @@ def build_public_router(get_db) -> APIRouter:
             "whatsapp_number": s.whatsapp_number,
             "operating_hours_en": s.operating_hours_en,
             "operating_hours_mr": s.operating_hours_mr,
-            "services": [
-                {"id": sid, **labels} for sid, labels in SERVICE_LABELS.items()
-            ],
+            "services": [{"id": sid, **labels} for sid, labels in SERVICE_LABELS.items()],
         }
 
     @router.post("/inquiries")
     def create_inquiry(
         payload: InquiryCreateRequest,
         request: Request,
-        background_tasks: BackgroundTasks,
         db: Session = Depends(get_db),
     ):
         if payload.website and payload.website.strip():
@@ -95,7 +100,10 @@ def build_public_router(get_db) -> APIRouter:
         clean_name = payload.customer_name.strip()
         clean_village = payload.village.strip()
         if len(clean_name) < 2 or len(clean_village) < 2:
-            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Valid name and village are required.")
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Valid name and village are required.",
+            )
 
         if not is_valid_indian_mobile(payload.phone):
             raise HTTPException(
@@ -118,82 +126,94 @@ def build_public_router(get_db) -> APIRouter:
         if clean_message and (len(URL_RE.findall(clean_message)) >= 3 or "<script" in clean_message.lower()):
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Message failed spam check.")
 
-        # Duplicate inquiry guard (same phone + service + village within 5 minutes)
-        recent_cutoff = utc_now() - timedelta(minutes=5)
-        existing_recent = (
-            db.query(ServiceInquiry)
-            .filter(
-                ServiceInquiry.phone == norm_phone,
-                ServiceInquiry.service_id == payload.service_id,
-                ServiceInquiry.village == clean_village,
-                ServiceInquiry.created_at >= recent_cutoff,
-            )
-            .order_by(ServiceInquiry.id.desc())
-            .first()
-        )
         settings = request.app.state.settings
-        if existing_recent is not None:
-            wa_text = build_owner_inquiry_wa_message(existing_recent, settings)
-            return {
-                "ok": True,
-                "duplicate": True,
-                "reference_code": existing_recent.reference_code,
-                "message": "Duplicate inquiry prevented; returning recent submission reference.",
-                "whatsapp_url": build_wa_me_url(settings.whatsapp_number, wa_text),
-            }
+        recent_cutoff = utc_now() - timedelta(minutes=5)
 
-        now = utc_now()
-        customer = db.query(Customer).filter(Customer.phone == norm_phone).first()
-        if customer is None:
-            customer = Customer(
-                name=clean_name,
-                phone=norm_phone,
-                village=clean_village,
-                whatsapp_consent=bool(payload.whatsapp_consent),
-                consent_recorded_at=now if payload.whatsapp_consent else None,
-            )
-            db.add(customer)
-            db.flush()
-        else:
-            customer.name = clean_name
-            customer.village = clean_village
-            if payload.whatsapp_consent:
-                customer.whatsapp_consent = True
-                customer.consent_recorded_at = now
+        for attempt in range(2):
+            try:
+                existing_recent = (
+                    db.query(ServiceInquiry)
+                    .filter(
+                        ServiceInquiry.phone == norm_phone,
+                        ServiceInquiry.service_id == payload.service_id,
+                        ServiceInquiry.village == clean_village,
+                        ServiceInquiry.created_at >= recent_cutoff,
+                    )
+                    .order_by(ServiceInquiry.id.desc())
+                    .first()
+                )
+                if existing_recent is not None:
+                    wa_text = build_owner_inquiry_wa_message(existing_recent, settings)
+                    return {
+                        "ok": True,
+                        "duplicate": True,
+                        "reference_code": existing_recent.reference_code,
+                        "message": "Duplicate inquiry prevented; returning recent submission reference.",
+                        "whatsapp_url": build_wa_me_url(settings.whatsapp_number, wa_text),
+                    }
 
-        service_label = SERVICE_LABELS[payload.service_id][payload.language]
-        ref_code = _generate_ref_code(db)
-        inquiry = ServiceInquiry(
-            reference_code=ref_code,
-            customer_id=customer.id,
-            customer_name=clean_name,
-            phone=norm_phone,
-            village=clean_village,
-            service_id=payload.service_id,
-            service_name=service_label,
-            area_or_duration=(payload.area_or_duration or "").strip() or None,
-            preferred_date=clean_date,
-            message=clean_message,
-            language=payload.language,
-            whatsapp_consent=bool(payload.whatsapp_consent),
-            consent_recorded_at=now if payload.whatsapp_consent else None,
-            status="new",
-        )
-        db.add(inquiry)
-        db.commit()
-        db.refresh(inquiry)
+                now = utc_now()
+                customer = db.query(Customer).filter(Customer.phone == norm_phone).first()
+                if customer is None:
+                    customer = Customer(
+                        name=clean_name,
+                        phone=norm_phone,
+                        village=clean_village,
+                        whatsapp_consent=bool(payload.whatsapp_consent),
+                        consent_recorded_at=now if payload.whatsapp_consent else None,
+                    )
+                    db.add(customer)
+                    db.flush()
+                else:
+                    customer.name = clean_name
+                    customer.village = clean_village
+                    if payload.whatsapp_consent:
+                        customer.whatsapp_consent = True
+                        customer.consent_recorded_at = now
 
-        notif_row = create_followup_notification_record(db, inquiry, settings)
-        background_tasks.add_task(dispatch_inquiry_notifications, db, notif_row, inquiry, settings)
+                service_label = SERVICE_LABELS[payload.service_id][payload.language]
+                ref_code = _generate_ref_code(db)
+                inquiry = ServiceInquiry(
+                    reference_code=ref_code,
+                    customer_id=customer.id,
+                    customer_name=clean_name,
+                    phone=norm_phone,
+                    village=clean_village,
+                    service_id=payload.service_id,
+                    service_name=service_label,
+                    area_or_duration=(payload.area_or_duration or "").strip() or None,
+                    preferred_date=clean_date,
+                    message=clean_message,
+                    language=payload.language,
+                    whatsapp_consent=bool(payload.whatsapp_consent),
+                    consent_recorded_at=now if payload.whatsapp_consent else None,
+                    status="new",
+                )
+                db.add(inquiry)
+                db.commit()
+                db.refresh(inquiry)
 
-        wa_text = build_owner_inquiry_wa_message(inquiry, settings)
-        return {
-            "ok": True,
-            "duplicate": False,
-            "reference_code": inquiry.reference_code,
-            "message": "Inquiry saved successfully.",
-            "whatsapp_url": build_wa_me_url(settings.whatsapp_number, wa_text),
-        }
+                create_followup_notification_record(db, inquiry, settings)
+
+                wa_text = build_owner_inquiry_wa_message(inquiry, settings)
+                return {
+                    "ok": True,
+                    "duplicate": False,
+                    "reference_code": inquiry.reference_code,
+                    "message": "Inquiry saved successfully.",
+                    "whatsapp_url": build_wa_me_url(settings.whatsapp_number, wa_text),
+                }
+            except OperationalError as exc:
+                db.rollback()
+                if attempt == 0:
+                    logger.warning("Transient DB operational error on inquiry; retrying", extra={"error_type": type(exc).__name__})
+                    time.sleep(1.0)
+                    continue
+                logger.error("Database unavailable during inquiry submission", extra={"error_type": type(exc).__name__})
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Database is temporarily unavailable. Please try again in a few seconds or contact us directly.",
+                ) from exc
 
     @router.post("/assistant/chat", response_model=AssistantChatResponse)
     async def assistant_chat(
@@ -219,7 +239,15 @@ def build_public_router(get_db) -> APIRouter:
                 headers={"Retry-After": str(retry_after)},
             )
 
-        under_cap, _count = check_and_increment_daily_cap(db, settings.daily_ai_request_cap)
+        try:
+            under_cap, _count = check_and_increment_daily_cap(db, settings.daily_ai_request_cap)
+        except OperationalError as exc:
+            db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=f"Service temporarily waking up. Please retry or call {settings.business_phone}.",
+            ) from exc
+
         if not under_cap:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,

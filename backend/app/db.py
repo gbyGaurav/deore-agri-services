@@ -1,8 +1,13 @@
-"""SQLAlchemy ORM models, engine factory, and admin seeding for Deore Tractor."""
+"""SQLAlchemy ORM models, SQLite + Neon PostgreSQL engine setup, and safe initialization."""
 
+from __future__ import annotations
+
+import logging
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Generator
+from urllib.parse import urlparse
 
 from sqlalchemy import (
     Boolean,
@@ -13,10 +18,14 @@ from sqlalchemy import (
     String,
     Text,
     create_engine,
+    delete,
+    text,
 )
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, declarative_base, relationship, sessionmaker
 
+logger = logging.getLogger(__name__)
 Base = declarative_base()
 
 SERVICE_LABELS = {
@@ -41,6 +50,17 @@ class AdminUser(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String(64), unique=True, nullable=False, index=True)
     password_hash = Column(String(256), nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class RevokedToken(Base):
+    """Persisted SHA-256 hashes of logged-out admin tokens (survives Render sleep/restarts)."""
+
+    __tablename__ = "revoked_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token_hash = Column(String(64), unique=True, nullable=False, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
 
 
@@ -96,10 +116,10 @@ class NotificationLog(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     inquiry_id = Column(Integer, ForeignKey("service_inquiries.id"), nullable=False, index=True)
-    channel = Column(String(32), nullable=False)  # whatsapp_manual | whatsapp_meta_cloud | email_smtp
+    channel = Column(String(32), nullable=False)
     recipient = Column(String(160), nullable=False)
     message_text = Column(Text, nullable=False)
-    status = Column(String(24), nullable=False, default="ready", index=True)  # pending | ready | sent | failed | skipped
+    status = Column(String(24), nullable=False, default="ready", index=True)
     error_detail = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
     sent_at = Column(DateTime(timezone=True), nullable=True)
@@ -108,7 +128,7 @@ class NotificationLog(Base):
 
 
 class ConversationMessage(Base):
-    """AI Inquiry Assistant conversation turns (no sensitive PII stored unnecessarily)."""
+    """Assistant conversation turns."""
 
     __tablename__ = "conversation_messages"
 
@@ -122,7 +142,7 @@ class ConversationMessage(Base):
 
 
 class DailyUsage(Base):
-    """Hard daily cap counter for optional AI assistant calls."""
+    """Hard daily cap counter for assistant calls."""
 
     __tablename__ = "daily_usage"
 
@@ -130,22 +150,88 @@ class DailyUsage(Base):
     request_count = Column(Integer, nullable=False, default=0)
 
 
+def is_sqlite_url(database_url: str) -> bool:
+    return (database_url or "").strip().lower().startswith("sqlite:")
+
+
+def normalize_database_url(database_url: str) -> str:
+    """Normalize Neon/Render PostgreSQL URLs to SQLAlchemy psycopg3 driver while preserving SQLite."""
+    url = (database_url or "").strip()
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
+
+
 def create_db_engine(database_url: str) -> Engine:
-    connect_args: dict = {}
-    if database_url.startswith("sqlite:///"):
-        db_file = database_url.replace("sqlite:///", "", 1)
+    """Create SQLAlchemy engine configured safely for SQLite (local) or Neon PostgreSQL (prod)."""
+    normalized = normalize_database_url(database_url)
+    if is_sqlite_url(normalized):
+        db_file = normalized.replace("sqlite:///", "", 1)
         if db_file and db_file != ":memory:":
             Path(db_file).parent.mkdir(parents=True, exist_ok=True)
-        connect_args = {"check_same_thread": False}
-    return create_engine(database_url, connect_args=connect_args, future=True)
+        return create_engine(normalized, connect_args={"check_same_thread": False}, future=True)
+
+    # PostgreSQL / Neon serverless compute configuration
+    parsed = urlparse(normalized)
+    host = (parsed.hostname or "").lower()
+    query = (parsed.query or "").lower()
+    connect_args: dict = {"connect_timeout": 10}
+    if "sslmode=" not in query and host not in ("localhost", "127.0.0.1"):
+        connect_args["sslmode"] = "require"
+
+    return create_engine(
+        normalized,
+        connect_args=connect_args,
+        pool_pre_ping=True,
+        pool_size=3,
+        max_overflow=2,
+        pool_recycle=280,
+        pool_timeout=15,
+        future=True,
+    )
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(autocommit=False, autoflush=False, bind=engine, class_=Session)
 
 
-def init_db(engine: Engine) -> None:
-    Base.metadata.create_all(bind=engine)
+def init_db(engine: Engine, retries: int = 2) -> None:
+    """Idempotently create missing tables without dropping or overwriting existing records."""
+    for attempt in range(retries + 1):
+        try:
+            Base.metadata.create_all(bind=engine)
+            return
+        except OperationalError as exc:
+            if attempt >= retries:
+                raise
+            logger.warning(
+                "Database initialization waiting for compute wake-up",
+                extra={"attempt": attempt + 1, "error_type": type(exc).__name__},
+            )
+            time.sleep(1.5)
+
+
+def check_db_connection(engine: Engine) -> bool:
+    """Verify database connectivity (handles Neon auto-wake on first query)."""
+    for attempt in range(2):
+        try:
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            return True
+        except OperationalError:
+            if attempt == 0:
+                time.sleep(1.0)
+                continue
+            return False
+    return False
+
+
+def purge_expired_revoked_tokens(db: Session) -> int:
+    result = db.execute(delete(RevokedToken).where(RevokedToken.expires_at < utc_now()))
+    db.commit()
+    return int(result.rowcount or 0)
 
 
 def get_db_dependency(session_factory: sessionmaker[Session]):

@@ -1,6 +1,6 @@
-# Render Blueprint for Deore Tractor Backend
-# IMPORTANT: Free web services on Render have ephemeral disks. Attach a persistent disk
-# or use an external managed PostgreSQL/SQLite service before storing real production customer inquiries.
+# Render Blueprint for Deore Tractor & Agricultural Services (₹0 Free Tier)
+# Note: Render Free web services spin down after 15 minutes of inactivity (~50-60s cold start)
+# and have an ephemeral local filesystem. Use Neon Free PostgreSQL via DATABASE_URL.
 services:
   - type: web
     name: deore-tractor-api
@@ -10,17 +10,19 @@ services:
     healthCheckPath: /api/health
     autoDeploy: false
     envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false # Set Neon PostgreSQL URL (?sslmode=require) in Render Dashboard
       - key: ADMIN_USERNAME
         value: admin
       - key: ADMIN_PASSWORD
-        sync: false
+        sync: false # REQUIRED: Set strong owner password in Render Dashboard
       - key: ADMIN_SESSION_SECRET
-        sync: false
+        sync: false # REQUIRED in production: Set random 64-char hex secret in Render Dashboard
       - key: ALLOWED_ORIGINS
-        sync: false
+        sync: false # Set to your Cloudflare Pages URL (e.g. https://deore-tractor.pages.dev)
       - key: WHATSAPP_PROVIDER
         value: manual
       - key: AI_ASSISTANT_ENABLED
         value: "false"
-      - key: GEMINI_API_KEY
-        sync: false

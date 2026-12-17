@@ -24,6 +24,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService,
   const [websiteHp, setWebsiteHp] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
+  const [slowWakeupNotice, setSlowWakeupNotice] = useState(false);
   const [submitResult, setSubmitResult] = useState<{
     ok: boolean;
     text: string;
@@ -51,8 +52,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService,
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setSlowWakeupNotice(false);
     setSubmitResult(null);
 
+    const slowTimer = window.setTimeout(() => setSlowWakeupNotice(true), 3500);
     const localWa = buildLocalWhatsAppUrl();
 
     try {
@@ -92,6 +95,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService,
         waUrl: localWa,
       });
     } finally {
+      window.clearTimeout(slowTimer);
+      setSlowWakeupNotice(false);
       setSubmitting(false);
     }
   };
@@ -341,6 +346,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService,
               <Send className="w-5 h-5 text-amberGold-300" />
               <span>{submitting ? t.contact.submittingBtn : t.contact.submitBtn}</span>
             </button>
+
+            {slowWakeupNotice && submitting && (
+              <p className="text-xs font-semibold text-amberGold-900 bg-amberGold-50 border border-amberGold-200 rounded-xl p-3" role="status">
+                {t.contact.wakingServerNote}
+              </p>
+            )}
 
             {submitResult && (
               <div

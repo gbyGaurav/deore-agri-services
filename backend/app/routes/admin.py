@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.db import AdminUser, Customer, NotificationLog, ServiceInquiry, utc_now
 from app.notifications import build_customer_followup_message, build_wa_me_url
 from app.schemas import AdminLoginRequest, InquiryUpdateRequest
-from app.security import create_session_token, verify_password, verify_session_token
+from app.security import create_session_token, revoke_session_token, verify_password, verify_session_token
 
 
 def _client_ip(request: Request) -> str:
@@ -29,21 +29,21 @@ def _bearer_token(authorization: str | None = Header(default=None)) -> str:
     return ""
 
 
-def require_admin(
-    request: Request,
-    authorization: str | None = Header(default=None),
-) -> str:
-    token = _bearer_token(authorization)
-    settings = request.app.state.settings
-    revoked = request.app.state.revoked_tokens
-    username = verify_session_token(token, settings.admin_session_secret, revoked)
-    if not username:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired admin session.")
-    return username
-
-
 def build_admin_router(get_db) -> APIRouter:
     router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+    def require_admin(
+        request: Request,
+        authorization: str | None = Header(default=None),
+        db: Session = Depends(get_db),
+    ) -> str:
+        token = _bearer_token(authorization)
+        settings = request.app.state.settings
+        revoked = request.app.state.revoked_tokens
+        username = verify_session_token(token, settings.admin_session_secret, revoked, db=db)
+        if not username:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired admin session.")
+        return username
 
     @router.post("/login")
     def admin_login(payload: AdminLoginRequest, request: Request, db: Session = Depends(get_db)):
@@ -64,10 +64,19 @@ def build_admin_router(get_db) -> APIRouter:
         return {"ok": True, "token": token, "username": user.username}
 
     @router.post("/logout")
-    def admin_logout(request: Request, authorization: str | None = Header(default=None)):
+    def admin_logout(
+        request: Request,
+        authorization: str | None = Header(default=None),
+        db: Session = Depends(get_db),
+    ):
         token = _bearer_token(authorization)
         if token:
-            request.app.state.revoked_tokens.add(token)
+            revoke_session_token(
+                db=db,
+                token=token,
+                secret=request.app.state.settings.admin_session_secret,
+                memory_revoked=request.app.state.revoked_tokens,
+            )
         return {"ok": True}
 
     @router.get("/overview", dependencies=[Depends(require_admin)])

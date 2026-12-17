@@ -38,9 +38,10 @@ Marathi-first bilingual agricultural services website, customer inquiry system, 
 ## Architecture Overview
 
 - **Frontend (`src/`, `public/`):** React 19, TypeScript, Vite, Tailwind CSS, Lucide React, and custom original agricultural SVG illustrations (`src/components/illustrations/AgriIllustrations.tsx`). Marathi (`mr`) is the default language with English (`en`) toggle.
-- **Independent Backend (`backend/`):** Python 3.11 + FastAPI + SQLAlchemy (SQLite initially). Completely independent from any external codebase, with its own database (`backend/data/deore_tractor.db`), admin auth (PBKDF2-SHA256 + HMAC-SHA256 bearer tokens), rate limiting, and KB (`backend/data/kb/`).
+- **Independent Backend (`backend/`):** Python 3.11 + FastAPI + SQLAlchemy (SQLite locally; Neon PostgreSQL in production via `DATABASE_URL`). Completely independent from any external codebase, with its own database, admin auth (PBKDF2-SHA256 + HMAC-SHA256 bearer tokens with DB-persisted logout revocation), rate limiting, and KB (`backend/data/kb/`).
 - **Database Entities (`backend/app/db.py`):**
   - `admin_users` — salted PBKDF2 owner login credentials
+  - `revoked_tokens` — SHA-256 hashes of logged-out admin tokens persisted across restarts
   - `customers` — normalized phone, name, village, WhatsApp consent timestamp
   - `service_inquiries` — reference code (`DT-XXXXX`), service, area/duration, preferred date, status (`new`, `contacted`, `pending_confirmation`, `scheduled`, `in_progress`, `completed`, `cancelled`), owner notes
   - `notification_logs` — consent-gated WhatsApp/email follow-up records
@@ -106,13 +107,21 @@ cd backend
 
 ---
 
-## Free-Tier Deployment Preparation & Limitations
+## Zero-Cost Deployment & Client Handover (₹0 / Month)
 
-1. **Frontend (Vercel / Netlify):**
+Full step-by-step instructions for Neon Free PostgreSQL, Render Free (Docker FastAPI), Cloudflare Pages Free, manual backups/restores, free-tier limitations, security checklist, and the 12-item owner handover guide are documented in:
+
+- [docs/DEPLOYMENT_AND_HANDOVER.md](docs/DEPLOYMENT_AND_HANDOVER.md)
+
+### Summary of Free-Tier Architecture
+1. **Frontend (Cloudflare Pages Free):**
    - Build command: `npm run build` | Output directory: `dist`
-   - Set environment variable `VITE_API_BASE_URL` to your deployed FastAPI backend URL (HTTPS).
-   - Update `public/robots.txt` and `public/sitemap.xml` once a final production domain is confirmed.
-2. **Backend (Render / Docker):**
-   - `backend/Dockerfile` and `backend/render.yaml` are provided (`autoDeploy: false`).
-   - Set `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and `ALLOWED_ORIGINS` (your Vercel/Netlify HTTPS origin) in the host's environment dashboard.
-   - **Important Free-Tier Storage & Sleep Limitation:** Free web services (e.g., Render free tier) sleep after inactivity (causing cold-start latency) and use **ephemeral filesystems** that wipe local SQLite files on restart/redeploy. For real production customer inquiries, either attach a persistent disk/volume or configure `DATABASE_URL` to an external managed PostgreSQL database (free tier such as Neon/Supabase) before going live, and export CSV backups regularly from `/admin`.
+   - Set `VITE_API_BASE_URL` in Cloudflare Pages Environment Variables to your deployed Render HTTPS URL.
+   - No `404.html` is included in `public/` or `dist/` so Cloudflare Pages automatically handles `/admin` SPA routing.
+2. **Backend (Render Free Docker Web Service):**
+   - Blueprint defined in `backend/render.yaml` (`plan: free`, `ENVIRONMENT=production`, `WHATSAPP_PROVIDER=manual`, `AI_ASSISTANT_ENABLED=false`).
+   - Required Render environment variables: `DATABASE_URL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `ALLOWED_ORIGINS`.
+   - **Cold Starts & Ephemeral Disk:** Render Free spins down after 15 minutes of inactivity (~50–60s first-request delay) and discards local disk files on restart. Production data **must** use Neon Free PostgreSQL via `DATABASE_URL`.
+3. **Database (Neon Free PostgreSQL):**
+   - Preserves SQLite locally (`DATABASE_URL=sqlite:///./data/deore_tractor.db`) and uses `postgresql+psycopg://...` with `sslmode=require` in production.
+   - Free plans do not guarantee automated backups. Run `backend/scripts/db_backup.py export` (and/or admin CSV exports) regularly and store backups outside the repository.
