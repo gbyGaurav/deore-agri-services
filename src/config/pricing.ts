@@ -153,10 +153,10 @@ export const trolleyDistanceRates: TrolleyDistanceRate[] = [
       en: '8–19 km',
     },
     rateText: {
-      mr: 'दरासाठी मालकांशी संपर्क साधा',
-      en: 'Contact owner for pricing',
+      mr: '₹2,000',
+      en: '₹2,000',
     },
-    isConfirmedAmount: false,
+    isConfirmedAmount: true,
   },
   {
     id: '20-30',
@@ -187,8 +187,8 @@ export const trolleyDistanceRates: TrolleyDistanceRate[] = [
 export function getServiceRateBadgeText(serviceId: ServiceId, lang: 'mr' | 'en'): string {
   if (serviceId === 'tractor-trolley') {
     return lang === 'mr'
-      ? '५–७ किमी: ₹1,000 | २०–३० किमी: ₹2,500'
-      : '5–7 km: ₹1,000 | 20–30 km: ₹2,500';
+      ? '५–७ किमी: ₹1,000 | ८–१९ किमी: ₹2,000 | २०–३० किमी: ₹2,500'
+      : '5–7 km: ₹1,000 | 8–19 km: ₹2,000 | 20–30 km: ₹2,500';
   }
   const match = fieldServiceRates.find((r) => r.serviceId === serviceId);
   return match ? match.rateDisplay[lang] : '';

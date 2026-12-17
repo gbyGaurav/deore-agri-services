@@ -48,18 +48,18 @@ export function getLocalAssistantReply(
       const fieldLines = fieldServiceRates
         .map((r) => `• ${r.serviceName.mr}: ${r.rateDisplay.mr}`)
         .join('\n');
-      return `देवरे ट्रॅक्टर व कृषी सेवा — संदर्भ दर (सर्व दर बोलणीयोग्य आहेत):\n\n${fieldLines}\n• कृषी ट्रॉली: ५–७ किमी ₹1,000 | २०–३० किमी ₹2,500 (५ किमी पेक्षा कमी, ८–१९ किमी व ३० किमी पेक्षा जास्त अंतरासाठी फोनवर बोलून ठरवले जातील)\n• संपूर्ण शेतासाठी "ठेका पद्धत (उक्त)" सुविधाही उपलब्ध आहे.\n\nअंतिम दर व वेळेसाठी थेट ${businessConfig.ownerName.mr} (${businessConfig.phone.display}) यांच्याशी संपर्क साधा.`;
+      return `देवरे ट्रॅक्टर व कृषी सेवा — संदर्भ दर (सर्व दर बोलणीयोग्य आहेत):\n\n${fieldLines}\n• कृषी ट्रॉली: ५–७ किमी ₹1,000 | ८–१९ किमी ₹2,000 | २०–३० किमी ₹2,500 (५ किमी पेक्षा कमी व ३० किमी पेक्षा जास्त अंतरासाठी फोनवर बोलून ठरवले जातील)\n• संपूर्ण शेतासाठी "ठेका पद्धत (उक्त)" सुविधाही उपलब्ध आहे.\n\nअंतिम दर व वेळेसाठी थेट ${businessConfig.ownerName.mr} (${businessConfig.phone.display}) यांच्याशी संपर्क साधा.`;
     }
     if (lang === 'hinglish') {
       const fieldLinesEn = fieldServiceRates
         .map((r) => `• ${r.serviceName.en}: ${r.rateDisplay.en}`)
         .join('\n');
-      return `Deore Tractor & Agricultural Services — Reference Rates (All rates negotiable):\n\n${fieldLinesEn}\n• Agricultural Trolley: 5–7 km ₹1,000 | 20–30 km ₹2,500 (below 5 km, 8–19 km & above 30 km via call)\n• Contract-Based Pricing (Ukta / Theka) bhi available hai.\n\nFinal rate aur availability ke liye call karein: ${businessConfig.phone.display}`;
+      return `Deore Tractor & Agricultural Services — Reference Rates (All rates negotiable):\n\n${fieldLinesEn}\n• Agricultural Trolley: 5–7 km ₹1,000 | 8–19 km ₹2,000 | 20–30 km ₹2,500 (below 5 km & above 30 km via call)\n• Contract-Based Pricing (Ukta / Theka) bhi available hai.\n\nFinal rate aur availability ke liye call karein: ${businessConfig.phone.display}`;
     }
     const fieldLinesEn = fieldServiceRates
       .map((r) => `• ${r.serviceName.en}: ${r.rateDisplay.en}`)
       .join('\n');
-    return `Deore Tractor & Agricultural Services — Service Rates (All rates negotiable):\n\n${fieldLinesEn}\n• Agricultural Trolley: 5–7 km ₹1,000 | 20–30 km ₹2,500 (below 5 km, 8–19 km & above 30 km on phone call)\n• Contract-Based Pricing (Theka / Ukta) is also available for whole-farm work.\n\nCall ${businessConfig.ownerName.en} at ${businessConfig.phone.display} to discuss and confirm.`;
+    return `Deore Tractor & Agricultural Services — Service Rates (All rates negotiable):\n\n${fieldLinesEn}\n• Agricultural Trolley: 5–7 km ₹1,000 | 8–19 km ₹2,000 | 20–30 km ₹2,500 (below 5 km & above 30 km on phone call)\n• Contract-Based Pricing (Theka / Ukta) is also available for whole-farm work.\n\nCall ${businessConfig.ownerName.en} at ${businessConfig.phone.display} to discuss and confirm.`;
   }
 
   if (asksServices) {
