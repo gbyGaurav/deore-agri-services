@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { AboutSection } from './components/AboutSection';
 import { ServicesSection } from './components/ServicesSection';
+import { PricingSection } from './components/PricingSection';
 import { WhyChooseUs } from './components/WhyChooseUs';
 import { HowToRequestSection } from './components/HowToRequestSection';
 import { AvailabilitySection } from './components/AvailabilitySection';
@@ -21,6 +22,11 @@ function isAdminPath(): boolean {
 export function AppContent() {
   const [adminView, setAdminView] = useState<boolean>(isAdminPath);
   const [selectedService, setSelectedService] = useState<ServiceId>('rotavator');
+  const [inquiryIntent, setInquiryIntent] = useState<
+    | { mode: 'service'; serviceId: ServiceId; nonce: number }
+    | { mode: 'contract'; nonce: number }
+    | null
+  >(null);
 
   useEffect(() => {
     const syncRoute = () => setAdminView(isAdminPath());
@@ -44,10 +50,20 @@ export function AppContent() {
     window.scrollTo({ top: 0 });
   };
 
-  const handleRequestService = (serviceId: ServiceId) => {
-    setSelectedService(serviceId);
+  const scrollToContact = () => {
     const el = document.getElementById('contact');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleRequestService = (serviceId: ServiceId) => {
+    setSelectedService(serviceId);
+    setInquiryIntent((prev) => ({ mode: 'service', serviceId, nonce: (prev?.nonce ?? 0) + 1 }));
+    scrollToContact();
+  };
+
+  const handleRequestContractPricing = () => {
+    setInquiryIntent((prev) => ({ mode: 'contract', nonce: (prev?.nonce ?? 0) + 1 }));
+    scrollToContact();
   };
 
   if (adminView) {
@@ -62,10 +78,18 @@ export function AppContent() {
         <Hero />
         <AboutSection />
         <ServicesSection onRequestService={handleRequestService} />
+        <PricingSection
+          onRequestService={handleRequestService}
+          onRequestContract={handleRequestContractPricing}
+        />
         <WhyChooseUs />
         <HowToRequestSection />
         <AvailabilitySection />
-        <ContactSection selectedService={selectedService} onServiceChange={setSelectedService} />
+        <ContactSection
+          selectedService={selectedService}
+          onServiceChange={setSelectedService}
+          inquiryIntent={inquiryIntent}
+        />
       </main>
 
       <Footer onOpenAdmin={openAdmin} />

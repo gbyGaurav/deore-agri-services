@@ -1,17 +1,26 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/useLanguage';
 import { businessConfig, getWhatsAppGeneralLink } from '../config/business';
 import { agriculturalServices } from '../config/services';
+import { CONTRACT_PREFILL_TEXT } from '../config/pricing';
 import { submitInquiry } from '../config/api';
 import type { ServiceId } from '../types';
-import { Phone, MessageCircle, MapPin, Clock, Send, Sparkles, CheckCircle, AlertCircle } from 'lucide-react';
+import { Phone, MessageCircle, MapPin, Clock, Send, Sparkles, CheckCircle, AlertCircle, FileCheck2 } from 'lucide-react';
 
 interface ContactSectionProps {
   selectedService: ServiceId;
   onServiceChange: (serviceId: ServiceId) => void;
+  inquiryIntent?:
+    | { mode: 'service'; serviceId: ServiceId; nonce: number }
+    | { mode: 'contract'; nonce: number }
+    | null;
 }
 
-export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService, onServiceChange }) => {
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  selectedService,
+  onServiceChange,
+  inquiryIntent,
+}) => {
   const { language, t } = useLanguage();
 
   const [customerName, setCustomerName] = useState('');
@@ -20,6 +29,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService,
   const [areaOrDuration, setAreaOrDuration] = useState('');
   const [preferredDate, setPreferredDate] = useState('');
   const [notes, setNotes] = useState('');
+  const [isContractPricing, setIsContractPricing] = useState(false);
   const [whatsappConsent, setWhatsappConsent] = useState(true);
   const [websiteHp, setWebsiteHp] = useState('');
 
@@ -34,12 +44,48 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService,
   const currentServiceObj =
     agriculturalServices.find((s) => s.id === selectedService) || agriculturalServices[0];
 
+  useEffect(() => {
+    if (!inquiryIntent) return;
+    if (inquiryIntent.mode === 'contract') {
+      setIsContractPricing(true);
+      setNotes(CONTRACT_PREFILL_TEXT);
+      return;
+    }
+    setIsContractPricing(false);
+    const svc =
+      agriculturalServices.find((s) => s.id === inquiryIntent.serviceId) || agriculturalServices[0];
+    setNotes(
+      language === 'mr'
+        ? `${svc.name.mr} — दर व उपलब्धतेसाठी चौकशी`
+        : `${svc.name.en} — Inquiry for availability and rate`
+    );
+    // Only re-prefill when user explicitly clicks a service/contract CTA
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inquiryIntent]);
+
+  const handleToggleContractPricing = (checked: boolean) => {
+    setIsContractPricing(checked);
+    if (checked) {
+      if (!notes.includes(CONTRACT_PREFILL_TEXT)) {
+        setNotes((prev) =>
+          prev.trim() ? `${CONTRACT_PREFILL_TEXT}\n${prev.trim()}` : CONTRACT_PREFILL_TEXT
+        );
+      }
+    } else if (notes.trim() === CONTRACT_PREFILL_TEXT) {
+      setNotes('');
+    }
+  };
+
+  const finalNotes = isContractPricing && !notes.includes(CONTRACT_PREFILL_TEXT)
+    ? (notes.trim() ? `${CONTRACT_PREFILL_TEXT}\n${notes.trim()}` : CONTRACT_PREFILL_TEXT)
+    : notes.trim();
+
   const buildLocalWhatsAppUrl = () => {
     const serviceName = currentServiceObj.name[language];
     const areaText = areaOrDuration.trim() || '-';
     const villageText = village.trim() || businessConfig.location.village[language];
     const dateText = preferredDate.trim() || '-';
-    const noteText = notes.trim();
+    const noteText = finalNotes;
 
     const message =
       language === 'mr'
@@ -66,7 +112,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService,
         service_id: selectedService,
         area_or_duration: areaOrDuration.trim() || undefined,
         preferred_date: preferredDate.trim() || undefined,
-        message: notes.trim() || undefined,
+        message: finalNotes || undefined,
         language,
         whatsapp_consent: whatsappConsent,
         website: websiteHp,
@@ -86,6 +132,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService,
         setAreaOrDuration('');
         setPreferredDate('');
         setNotes('');
+        setIsContractPricing(false);
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : t.contact.offlineFallbackNote;
@@ -281,6 +328,28 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ selectedService,
                   ))}
                 </select>
               </div>
+            </div>
+
+            {/* Optional Contract Pricing (ठेका पद्धत / उक्त) Toggle */}
+            <div className="rounded-xl bg-amberGold-50/70 border border-amberGold-200 p-3.5">
+              <label className="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-agri-950 cursor-pointer select-none">
+                <input
+                  id="inq-contract-toggle"
+                  type="checkbox"
+                  checked={isContractPricing}
+                  onChange={(e) => handleToggleContractPricing(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-agri-800 rounded shrink-0"
+                />
+                <span className="flex items-center gap-1.5 flex-wrap">
+                  <FileCheck2 className="w-4 h-4 text-amberGold-700 shrink-0" />
+                  <span>{t.contact.contractToggleLabel}</span>
+                </span>
+              </label>
+              {isContractPricing && (
+                <p className="mt-2 ml-6 text-xs font-bold text-agri-800">
+                  {t.contact.contractSelectedHint}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

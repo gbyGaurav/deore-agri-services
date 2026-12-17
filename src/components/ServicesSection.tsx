@@ -1,44 +1,23 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/useLanguage';
 import { agriculturalServices } from '../config/services';
+import { getServiceRateBadgeText } from '../config/pricing';
 import { getWhatsAppServiceLink, businessConfig } from '../config/business';
-import type { ServiceCategory, ServiceId, ServiceItem } from '../types';
+import { ServiceIcon } from './ServiceIcon';
+import type { ServiceCategory, ServiceId } from '../types';
 import {
   MessageCircle,
   Phone,
   Sparkles,
   ChevronDown,
   ChevronUp,
-  RotateCw,
-  Layers,
-  Grid,
-  Compass,
-  Truck,
-  Shovel,
   Send,
+  IndianRupee,
 } from 'lucide-react';
 import { AgriVisual } from './illustrations/AgriIllustrations';
 
 interface ServicesSectionProps {
   onRequestService?: (serviceId: ServiceId) => void;
-}
-
-function renderServiceIcon(iconName: ServiceItem['iconName']) {
-  const props = { className: 'w-4 h-4 text-agri-800' };
-  switch (iconName) {
-    case 'RotateCw':
-      return <RotateCw {...props} />;
-    case 'Layers':
-      return <Layers {...props} />;
-    case 'Grid':
-      return <Grid {...props} />;
-    case 'Shovel':
-      return <Shovel {...props} />;
-    case 'Compass':
-      return <Compass {...props} />;
-    case 'Truck':
-      return <Truck {...props} />;
-  }
 }
 
 export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestService }) => {
@@ -117,7 +96,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
 
                   <div className="absolute top-3 left-3 flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-white/95 border border-agri-200 flex items-center justify-center shadow-sm">
-                      {renderServiceIcon(service.iconName)}
+                      <ServiceIcon iconName={service.iconName} />
                     </span>
                     {service.popular && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amberGold-400 text-agri-950 text-xs font-bold shadow-sm">
@@ -131,12 +110,25 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
                   </span>
                 </div>
 
-                {/* Card Content (NO pricing displayed) */}
+                {/* Card Content */}
                 <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                   <div>
                     <h3 className="text-xl font-bold text-agri-950 mb-2">
                       {service.name[language]}
                     </h3>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amberGold-50 border border-amberGold-200 px-3 py-2 mb-3">
+                      <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-agri-950">
+                        <IndianRupee className="w-3.5 h-3.5 text-amberGold-700 shrink-0" />
+                        <span>{getServiceRateBadgeText(service.id, language)}</span>
+                      </span>
+                      <a
+                        href="#pricing"
+                        className="text-[11px] font-bold text-earth-800 hover:text-agri-950 underline underline-offset-2"
+                      >
+                        {t.services.negotiableShort}
+                      </a>
+                    </div>
 
                     <p className="text-agri-800 text-sm leading-relaxed mb-4">
                       {service.shortDescription[language]}

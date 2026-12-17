@@ -20,6 +20,7 @@ export const Navbar: React.FC = () => {
     { href: '#home', label: t.nav.home },
     { href: '#about', label: t.nav.about },
     { href: '#services', label: t.nav.services },
+    { href: '#pricing', label: t.nav.pricing },
     { href: '#why-us', label: t.nav.whyChooseUs },
     { href: '#how-to-request', label: t.nav.howToRequest },
     { href: '#availability', label: t.nav.availability },

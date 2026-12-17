@@ -16,13 +16,63 @@ test('location is Khupkheda without pending placeholders or invented PIN/coordin
   assert.doesNotMatch(businessTs + translationsTs + availabilityTsx, /Pending confirmation|लवकरच निश्चित होईल/);
 });
 
-test('pricing section and unconfirmed rates are removed', () => {
-  assert.equal(fs.existsSync(path.join(root, 'src/components/PricingSection.tsx')), false);
+test('confirmed 7 pricing rates, negotiable notice, trolley rules, and contract pricing are configured accurately', () => {
+  assert.equal(fs.existsSync(path.join(root, 'src/components/PricingSection.tsx')), true);
   const appTsx = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
-  const servicesTs = fs.readFileSync(path.join(root, 'src/config/services.ts'), 'utf8');
-  assert.doesNotMatch(appTsx, /PricingSection/);
-  assert.doesNotMatch(servicesTs, /pricingPlaceholder|pricingUnit|defaultRate/);
-  assert.doesNotMatch(servicesTs, /unsplash\.com/);
+  const pricingTs = fs.readFileSync(path.join(root, 'src/config/pricing.ts'), 'utf8');
+  const pricingSection = fs.readFileSync(path.join(root, 'src/components/PricingSection.tsx'), 'utf8');
+  const translationsTs = fs.readFileSync(path.join(root, 'src/config/translations.ts'), 'utf8');
+  const businessTs = fs.readFileSync(path.join(root, 'src/config/business.ts'), 'utf8');
+
+  assert.match(appTsx, /<PricingSection/);
+  assert.doesNotMatch(pricingTs, /unsplash\.com/);
+
+  // Verify all 7 owner-confirmed rates & units
+  for (const snippet of [
+    '₹1,200/hour',
+    '₹1,200 प्रति तास',
+    '₹1,800/acre',
+    '₹1,800 प्रति एकर',
+    '₹2,400/acre',
+    '₹2,400 प्रति एकर',
+    '₹1,500/acre',
+    '₹1,500 प्रति एकर',
+    '5–7 km',
+    '५–७ किमी',
+    '₹1,000',
+    '20–39 km',
+    '२०–३९ किमी',
+    '₹2,500',
+    'Below 5 km',
+    '५ किमी पेक्षा कमी',
+    '8–19 km',
+    '८–१९ किमी',
+    'उक्त / ठेका पद्धतीसाठी चौकशी',
+  ]) {
+    assert.ok(pricingTs.includes(snippet), `Expected pricing config to contain: ${snippet}`);
+  }
+
+  // Verify required bilingual copy: negotiability, trolley notice, contract pricing, and 20 km service radius
+  for (const phrase of [
+    'आमच्या सेवांचे दर',
+    'Our Service Rates',
+    'सर्व दर बोलणीयोग्य आहेत',
+    'All Rates Negotiable',
+    'इतर अंतरासाठी वाहतुकीचे दर फोनवर बोलून ठरवले जातील. सर्व दर बोलणी करून ठरवले जातील.',
+    'Transportation charges for other distances will be decided through a phone call. All rates are negotiable.',
+    'ठेका पद्धत (उक्त)',
+    'Contract-Based Pricing',
+    'ठेका पद्धतीसाठी संपर्क करा',
+    'Contact for Contract Pricing',
+    'संपूर्ण शेतातील कामासाठी प्रति एकर किंवा प्रति तास दराऐवजी एकत्रित ठराविक रक्कम बोलणी करून ठरवण्याची सुविधा उपलब्ध आहे.',
+    'For customers who want the entire agricultural land covered, a single negotiated amount can be agreed upon instead of hourly or per-acre pricing.',
+  ]) {
+    assert.ok(translationsTs.includes(phrase), `Expected translations to contain: ${phrase}`);
+  }
+
+  assert.match(businessTs, /आमच्या सेवा खुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत\./);
+  assert.match(businessTs, /Our agricultural services are available within a 20 km radius of Khupkheda village\./);
+  assert.ok(pricingSection.includes('onRequestContract'));
 });
 
 test('SEO files have no yourdomain.com placeholder', () => {

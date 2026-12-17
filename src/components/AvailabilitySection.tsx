@@ -41,6 +41,7 @@ export const AvailabilitySection: React.FC = () => {
               <div>
                 <h3 className="text-sm font-bold text-agri-700 uppercase tracking-wide">{t.availability.areaLabel}</h3>
                 <p className="text-sm font-semibold text-agri-900 mt-0.5">{t.availability.areaValue}</p>
+                <p className="text-xs font-medium text-earth-800 mt-1">{t.availability.trolleyAreaNote}</p>
               </div>
             </div>
           </div>

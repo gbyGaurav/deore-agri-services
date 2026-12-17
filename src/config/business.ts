@@ -70,8 +70,8 @@ export const businessConfig: BusinessConfig = {
       en: 'Khupkheda, Baglan, Nashik, Maharashtra, India.',
     },
     serviceArea: {
-      mr: 'खुपखेडा आणि बागलाण तालुक्यातील परिसर',
-      en: 'Khupkheda and surrounding areas in Baglan taluka',
+      mr: 'आमच्या सेवा खुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत.',
+      en: 'Our agricultural services are available within a 20 km radius of Khupkheda village.',
     },
   },
 
@@ -101,5 +101,13 @@ export function getWhatsAppServiceLink(
 
 export function getWhatsAppGeneralLink(lang: Language): string {
   const msg = businessConfig.whatsapp.prefilledMessage[lang];
+  return `https://wa.me/${businessConfig.whatsapp.number}?text=${encodeURIComponent(msg)}`;
+}
+
+export function getWhatsAppContractLink(lang: Language): string {
+  const msg =
+    lang === 'mr'
+      ? 'नमस्कार, मला देवरे ट्रॅक्टर व कृषी सेवा यांच्या संपूर्ण शेतातील कामासाठी "ठेका पद्धत (उक्त)" अंतर्गत दर आणि उपलब्धतेबाबत चौकशी करायची आहे. कृपया संपर्क साधावा.'
+      : 'Hello, I would like to inquire about Contract-Based Pricing (Ukta / Theka option) for covering my entire agricultural land with Deore Tractor & Agricultural Services. Please get in touch.';
   return `https://wa.me/${businessConfig.whatsapp.number}?text=${encodeURIComponent(msg)}`;
 }
