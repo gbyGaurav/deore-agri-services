@@ -67,12 +67,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-agri-200">
               <li><a href="#home" className="hover:text-amberGold-300 transition-colors">{t.nav.home}</a></li>
-              <li><a href="#about" className="hover:text-amberGold-300 transition-colors">{t.nav.about}</a></li>
               <li><a href="#services" className="hover:text-amberGold-300 transition-colors">{t.nav.services}</a></li>
               <li><a href="#pricing" className="hover:text-amberGold-300 transition-colors">{t.nav.pricing}</a></li>
               <li><a href="#why-us" className="hover:text-amberGold-300 transition-colors">{t.nav.whyChooseUs}</a></li>
-              <li><a href="#how-to-request" className="hover:text-amberGold-300 transition-colors">{t.nav.howToRequest}</a></li>
-              <li><a href="#availability" className="hover:text-amberGold-300 transition-colors">{t.nav.availability}</a></li>
+              <li><a href="#about" className="hover:text-amberGold-300 transition-colors">{t.nav.about}</a></li>
               <li><a href="#contact" className="hover:text-amberGold-300 transition-colors">{t.nav.contact}</a></li>
             </ul>
           </div>

@@ -2,12 +2,10 @@ export const translations = {
   mr: {
     nav: {
       home: 'मुख्यपृष्ठ',
-      about: 'आमच्याबद्दल',
       services: 'आमच्या सेवा',
-      pricing: 'सेवांचे दर',
-      whyChooseUs: 'वैशिष्ट्ये',
-      howToRequest: 'मागणी प्रक्रिया',
-      availability: 'उपलब्धता',
+      pricing: 'दर व माहिती',
+      whyChooseUs: 'आमची वैशिष्ट्ये',
+      about: 'आमच्याबद्दल',
       contact: 'संपर्क',
       whatsappBtn: 'WhatsApp संपर्क',
       callNow: 'फोन करा',
@@ -189,13 +187,19 @@ export const translations = {
       labelNotes: 'अतिरिक्त माहिती (ऐच्छिक)',
       placeholderNotes: 'उदा. पीक, जमिनीची स्थिती किंवा इतर सूचना...',
       labelConsent: 'मला या सेवेच्या चौकशीबाबत WhatsApp वर संपर्क किंवा अपडेट मिळण्यास हरकत नाही.',
-      submitBtn: 'सेवा विनंती पाठवा',
-      submittingBtn: 'पाठवत आहे...',
-      wakingServerNote: 'सर्व्हर सुरू होत आहे (मोफत होस्टिंगमुळे पहिल्या विनंतीस ४०–६० सेकंद लागू शकतात). कृपया थांबा...',
-      openWhatsappAfterBtn: 'हीच माहिती WhatsApp वरही पाठवा',
-      successPrefix: 'तुमची सेवा विनंती नोंदवली गेली आहे! संदर्भ क्रमांक:',
-      duplicateNotice: 'ही विनंती आधीच नोंदवली आहे. संदर्भ क्रमांक:',
-      offlineFallbackNote: 'विनंती सर्व्हरकडे पाठवताना अडचण आली. कृपया खालील थेट कॉल किंवा WhatsApp बटणाचा वापर करा.',
+      submitBtn: 'WhatsApp वर चौकशी पाठवा',
+      submittingBtn: 'WhatsApp उघडत आहे...',
+      whatsappReadyMsg: 'तुमची सविस्तर सेवा चौकशी WhatsApp वर पाठवण्यासाठी तयार आहे!',
+      whatsappReopenBtn: 'WhatsApp पुन्हा उघडा',
+      recordedRefPrefix: 'तुमची विनंती जतनही झाली आहे (संदर्भ क्रमांक:',
+      instantWaNote: 'बटन दाबताच तुमच्या मोबाईलवर सविस्तर तपशीलासह WhatsApp आपोआप उघडेल.',
+      mapTitle: 'सेवा परिसर व नकाशा',
+      mapDesc:
+        'आमच्या सेवा खुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत. ट्रॉली वाहतुकीसाठी २०–३९ किमी पर्यंत स्वतंत्र दर लागू आहेत. अचूक लोकेशन WhatsApp वर शेअर करू शकता.',
+      mapRegionBadge: 'खुपखेडापासून २० किमी सेवा परिसर',
+      mapLocationNote:
+        'अचूक शेताचे लोकेशन शेतकरी WhatsApp वर थेट शेअर करू शकतात. सर्व दर व वेळा थेट मालकाशी बोलून निश्चित केल्या जातील.',
+      serviceAreaBadge: 'सेवा क्षेत्र: खुपखेडा गावापासून २० किमी परिसर',
     },
     footer: {
       aboutText:
@@ -235,12 +239,10 @@ export const translations = {
   en: {
     nav: {
       home: 'Home',
-      about: 'About',
       services: 'Services',
       pricing: 'Rates',
       whyChooseUs: 'Why Us',
-      howToRequest: 'How to Request',
-      availability: 'Availability',
+      about: 'About Us',
       contact: 'Contact',
       whatsappBtn: 'WhatsApp',
       callNow: 'Call Now',
@@ -422,13 +424,19 @@ export const translations = {
       labelNotes: 'Additional Details (Optional)',
       placeholderNotes: 'e.g. crop type, soil condition, or preferred timing...',
       labelConsent: 'I agree to be contacted on WhatsApp regarding this service inquiry.',
-      submitBtn: 'Submit Service Inquiry',
-      submittingBtn: 'Submitting...',
-      wakingServerNote: 'Waking up server (free hosting may take 40–60 seconds on the first request). Please wait...',
-      openWhatsappAfterBtn: 'Also Send on WhatsApp',
-      successPrefix: 'Your inquiry has been saved! Reference:',
-      duplicateNotice: 'A matching inquiry was already recorded recently. Reference:',
-      offlineFallbackNote: 'Could not reach the inquiry server. Please use Direct Call or WhatsApp below.',
+      submitBtn: 'Send Inquiry on WhatsApp',
+      submittingBtn: 'Opening WhatsApp...',
+      whatsappReadyMsg: 'Your detailed inquiry is ready in WhatsApp!',
+      whatsappReopenBtn: 'Open WhatsApp Again',
+      recordedRefPrefix: 'Your inquiry was also saved (Reference:',
+      instantWaNote: 'Tapping this button opens WhatsApp immediately with all your inquiry details pre-filled.',
+      mapTitle: 'Service Area & Map',
+      mapDesc:
+        'Our agricultural services are available within a 20 km radius of Khupkheda village. A separate 20–39 km rate applies only to Agricultural Trolley transport. Share live field location on WhatsApp.',
+      mapRegionBadge: '20 km Radius Around Khupkheda',
+      mapLocationNote:
+        'Farmers can share exact field pins directly over WhatsApp. All rates and bookings are confirmed directly with Bharat Yashwant Deore.',
+      serviceAreaBadge: 'Serving within 20 km radius of Khupkheda',
     },
     footer: {
       aboutText:

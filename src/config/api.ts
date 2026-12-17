@@ -3,12 +3,15 @@ import type { InquirySubmitPayload, InquirySubmitResponse } from '../types';
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 export async function submitInquiry(
-  payload: InquirySubmitPayload
+  payload: InquirySubmitPayload,
+  options?: { signal?: AbortSignal; keepalive?: boolean }
 ): Promise<InquirySubmitResponse> {
   const resp = await fetch(`${API_BASE}/api/inquiries`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    signal: options?.signal,
+    keepalive: options?.keepalive,
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {

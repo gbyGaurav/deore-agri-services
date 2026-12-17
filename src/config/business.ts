@@ -39,8 +39,26 @@ export const businessConfig: BusinessConfig = {
   whatsapp: {
     number: FULL_WHATSAPP_NUMBER,
     prefilledMessage: {
-      mr: 'नमस्कार, मी देवरे ट्रॅक्टर व कृषी सेवा यांची वेबसाइट पाहिली. मला शेतीच्या ट्रॅक्टर कामाच्या उपलब्धतेबद्दल आणि दराबाबत बोलायचे आहे. कृपया संपर्क साधावा.',
-      en: 'Hello, I visited the Deore Tractor & Agricultural Services website. I would like to inquire about tractor service availability and quotation. Please get in touch.',
+      mr: `नमस्कार! मी देवरे ट्रॅक्टर व कृषी सेवा (खुपखेडा, बागलाण, नाशिक) यांची वेबसाइट पाहिली. मला शेतीच्या ट्रॅक्टर कामाच्या उपलब्धतेबद्दल आणि बोलणीयोग्य दराबाबत चौकशी करायची आहे:
+
+👤 नाव:
+📍 गाव (खुपखेडा परिसरातील २० किमी):
+🚜 हवी असलेली सेवा: (रोटर / टिलर / बेड पाडणे / वखर / नांगरणी / कृषी ट्रॉली / ठेका पद्धत - उक्त)
+🌾 अंदाजे क्षेत्रफळ / तास / अंतर:
+📅 कामाची अंदाजे तारीख:
+📝 अतिरिक्त माहिती:
+
+कृपया कामाची उपलब्धता आणि दराबाबत संपर्क साधावा. धन्यवाद!`,
+      en: `Hello! I visited the Deore Tractor & Agricultural Services website (Khupkheda, Baglan, Nashik). I would like to inquire about tractor service availability and negotiable rates:
+
+👤 Name:
+📍 Village (within 20 km of Khupkheda):
+🚜 Required Service: (Rotavator / Tiller / Bed Shaping / Vakhar / Nangarni / Agricultural Trolley / Contract-Based Pricing - Ukta)
+🌾 Approximate Area / Hours / Distance:
+📅 Preferred Date:
+📝 Additional Details:
+
+Please get in touch regarding availability and final rates. Thank you!`,
     },
   },
 
@@ -93,8 +111,8 @@ export function getWhatsAppServiceLink(
 ): string {
   const text =
     lang === 'mr'
-      ? `नमस्कार, मी देवरे ट्रॅक्टर व कृषी सेवा यांची वेबसाइट पाहिली. मला "${serviceNameMr}" सेवेची उपलब्धता आणि दराबाबत माहिती हवी आहे. कृपया संपर्क साधावा.`
-      : `Hello, I visited the Deore Tractor & Agricultural Services website. I would like to inquire about availability and quotation for "${serviceNameEn}". Please get in touch.`;
+      ? `नमस्कार! मी देवरे ट्रॅक्टर व कृषी सेवा (खुपखेडा, बागलाण) यांची वेबसाइट पाहिली. मला "${serviceNameMr}" सेवेची उपलब्धता आणि दराबाबत चौकशी करायची आहे:\n\n👤 नाव:\n📍 गाव:\n🌾 अंदाजे क्षेत्रफळ / तास / अंतर:\n📅 पसंतीची तारीख:\n\nकृपया संपर्क साधावा. धन्यवाद!`
+      : `Hello! I visited the Deore Tractor & Agricultural Services website (Khupkheda, Baglan). I would like to inquire about availability and negotiable rate for "${serviceNameEn}":\n\n👤 Name:\n📍 Village:\n🌾 Approximate Area / Hours / Distance:\n📅 Preferred Date:\n\nPlease get in touch. Thank you!`;
 
   return `https://wa.me/${businessConfig.whatsapp.number}?text=${encodeURIComponent(text)}`;
 }

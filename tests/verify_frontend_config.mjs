@@ -72,6 +72,12 @@ test('confirmed 7 pricing rates, negotiable notice, trolley rules, and contract 
 
   assert.match(businessTs, /आमच्या सेवा खुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत\./);
   assert.match(businessTs, /Our agricultural services are available within a 20 km radius of Khupkheda village\./);
+  assert.match(businessTs, /👤 नाव:/);
+  assert.match(businessTs, /👤 Name:/);
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(root, 'src/components/ContactSection.tsx'), 'utf8'),
+    /offlineFallbackNote|Could not submit inquiry/
+  );
   assert.ok(pricingSection.includes('onRequestContract'));
 });
 

@@ -2,12 +2,10 @@ import { useState, useEffect } from 'react';
 import { LanguageProvider } from './context/LanguageContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { AboutSection } from './components/AboutSection';
 import { ServicesSection } from './components/ServicesSection';
 import { PricingSection } from './components/PricingSection';
 import { WhyChooseUs } from './components/WhyChooseUs';
-import { HowToRequestSection } from './components/HowToRequestSection';
-import { AvailabilitySection } from './components/AvailabilitySection';
+import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { FloatingActions } from './components/FloatingActions';
@@ -76,15 +74,13 @@ export function AppContent() {
 
       <main id="main-content" className="flex-1">
         <Hero />
-        <AboutSection />
         <ServicesSection onRequestService={handleRequestService} />
         <PricingSection
           onRequestService={handleRequestService}
           onRequestContract={handleRequestContractPricing}
         />
         <WhyChooseUs />
-        <HowToRequestSection />
-        <AvailabilitySection />
+        <AboutSection />
         <ContactSection
           selectedService={selectedService}
           onServiceChange={setSelectedService}

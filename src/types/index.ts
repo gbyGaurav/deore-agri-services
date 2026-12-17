@@ -34,7 +34,9 @@ export interface ServiceItem {
     en: string;
   };
   category: ServiceCategory;
-  /** Optional local photograph path when client provides real photos (falls back to SVG illustration). */
+  /** Primary verified photo URL with automatic SVG illustration fallback on error. */
+  imageUrl?: string;
+  /** Optional local photograph override path. */
   optionalImageUrl?: string;
   iconName: 'RotateCw' | 'Layers' | 'Grid' | 'Compass' | 'Truck' | 'Shovel';
   popular?: boolean;
