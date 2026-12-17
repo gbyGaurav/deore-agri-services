@@ -1,7 +1,26 @@
 export type Language = 'mr' | 'en';
 
+export type ServiceCategory = 'field-prep' | 'cultivation' | 'transport';
+
+export type ServiceId =
+  | 'rotavator'
+  | 'cultivator-tiller'
+  | 'bed-making'
+  | 'harrowing-wakhar'
+  | 'ploughing-nangarani'
+  | 'tractor-trolley';
+
+export type InquiryStatus =
+  | 'new'
+  | 'contacted'
+  | 'pending_confirmation'
+  | 'scheduled'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled';
+
 export interface ServiceItem {
-  id: string;
+  id: ServiceId;
   name: {
     mr: string;
     en: string;
@@ -10,26 +29,14 @@ export interface ServiceItem {
     mr: string;
     en: string;
   };
-  fullDescription?: {
+  fullDescription: {
     mr: string;
     en: string;
   };
-  pricingPlaceholder: {
-    mr: string;
-    en: string;
-  };
-  pricingUnit: {
-    mr: string;
-    en: string;
-  };
-  pricingNote?: {
-    mr: string;
-    en: string;
-  };
-  defaultRate?: string;
-  category: 'field-prep' | 'cultivation' | 'transport';
-  imageUrl: string;
-  iconName: string;
+  category: ServiceCategory;
+  /** Optional local photograph path when client provides real photos (falls back to SVG illustration). */
+  optionalImageUrl?: string;
+  iconName: 'RotateCw' | 'Layers' | 'Grid' | 'Compass' | 'Truck' | 'Shovel';
   popular?: boolean;
 }
 
@@ -48,18 +55,18 @@ export interface BusinessConfig {
   };
   phone: {
     display: string;
-    raw: string; // e.g. "9850607813"
-    telLink: string; // tel:+919850607813
+    raw: string;
+    telLink: string;
   };
   whatsapp: {
-    number: string; // "919850607813"
+    number: string;
     prefilledMessage: {
       mr: string;
       en: string;
     };
   };
   location: {
-    district: {
+    village: {
       mr: string;
       en: string;
     };
@@ -67,7 +74,7 @@ export interface BusinessConfig {
       mr: string;
       en: string;
     };
-    village: {
+    district: {
       mr: string;
       en: string;
     };
@@ -87,7 +94,6 @@ export interface BusinessConfig {
       mr: string;
       en: string;
     };
-    mapQuery: string;
   };
   operatingHours: {
     mr: string;
@@ -97,4 +103,25 @@ export interface BusinessConfig {
     mr: string;
     en: string;
   };
+}
+
+export interface InquirySubmitPayload {
+  customer_name: string;
+  phone: string;
+  village: string;
+  service_id: string;
+  area_or_duration?: string;
+  preferred_date?: string;
+  message?: string;
+  language: Language;
+  whatsapp_consent: boolean;
+  website?: string;
+}
+
+export interface InquirySubmitResponse {
+  ok: boolean;
+  duplicate?: boolean;
+  reference_code: string;
+  message: string;
+  whatsapp_url?: string;
 }

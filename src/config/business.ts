@@ -1,13 +1,13 @@
-import type { BusinessConfig } from '../types';
+import type { BusinessConfig, Language } from '../types';
 
 /**
- * =====================================================================
- * CENTRALIZED BUSINESS CONFIGURATION (केंद्रीय व्यवसाय सेटिंग्ज)
- * DEORE TRACTOR & AGRICULTURAL SERVICES / देवरे ट्रॅक्टर व कृषी सेवा
- * =====================================================================
- * All business details, contact numbers, owner information, and location
- * are managed from this single centralized source.
- * =====================================================================
+ * CENTRALIZED BUSINESS CONFIGURATION
+ * Deore Tractor & Agricultural Services / देवरे ट्रॅक्टर व कृषी सेवा
+ *
+ * OWNER VERIFICATION NOTE:
+ * - Phone/WhatsApp (+91 9850607813) and Operating Hours (6:00 AM - 9:00 PM)
+ *   are carried forward from initial setup and should be verified with
+ *   Bharat Yashwant Deore before public launch.
  */
 
 export const RAW_PHONE_NUMBER = '9850607813';
@@ -15,53 +15,47 @@ export const COUNTRY_CODE = '91';
 export const FULL_WHATSAPP_NUMBER = '919850607813';
 
 export const businessConfig: BusinessConfig = {
-  // Business Name
   businessName: {
     mr: 'देवरे ट्रॅक्टर व कृषी सेवा',
-    en: 'DEORE TRACTOR & AGRICULTURAL SERVICES',
+    en: 'Deore Tractor & Agricultural Services',
   },
 
-  // Business Owner
   ownerName: {
     mr: 'भारत यशवंत देवरे',
     en: 'Bharat Yashwant Deore',
   },
 
-  // Tagline
   tagline: {
     mr: 'शेतीच्या प्रत्येक कामासाठी, विश्वासाचं एकच ठिकाण!',
-    en: 'Your Trusted Partner for Every Agricultural Need!',
+    en: 'Reliable Tractor & Agricultural Services for Your Farm',
   },
 
-  // Direct Calling
   phone: {
     display: '+91 9850607813',
     raw: RAW_PHONE_NUMBER,
     telLink: `tel:+${COUNTRY_CODE}${RAW_PHONE_NUMBER}`,
   },
 
-  // WhatsApp Integration
   whatsapp: {
     number: FULL_WHATSAPP_NUMBER,
     prefilledMessage: {
-      mr: 'नमस्कार, मी तुमची Deore Tractor & Agricultural Services ही वेबसाइट पाहिली. मला ट्रॅक्टरच्या शेतीकामासाठी माहिती आणि दर जाणून घ्यायचे आहेत. कृपया संपर्क साधावा.',
-      en: 'Hello, I visited your Deore Tractor & Agricultural Services website. I would like to inquire about tractor agricultural operations and rates. Please get in touch.',
+      mr: 'नमस्कार, मी देवरे ट्रॅक्टर व कृषी सेवा यांची वेबसाइट पाहिली. मला शेतीच्या ट्रॅक्टर कामाच्या उपलब्धतेबद्दल आणि दराबाबत बोलायचे आहे. कृपया संपर्क साधावा.',
+      en: 'Hello, I visited the Deore Tractor & Agricultural Services website. I would like to inquire about tractor service availability and quotation. Please get in touch.',
     },
   },
 
-  // Location Details
   location: {
-    district: {
-      mr: 'नाशिक',
-      en: 'Nashik',
+    village: {
+      mr: 'खुपखेडा',
+      en: 'Khupkheda',
     },
     taluka: {
       mr: 'बागलाण',
       en: 'Baglan',
     },
-    village: {
-      mr: 'लवकरच निश्चित होईल',
-      en: 'Pending confirmation',
+    district: {
+      mr: 'नाशिक',
+      en: 'Nashik',
     },
     state: {
       mr: 'महाराष्ट्र',
@@ -71,46 +65,41 @@ export const businessConfig: BusinessConfig = {
       mr: 'भारत',
       en: 'India',
     },
-    // Official display string as required by user
     displayText: {
-      mr: 'नाशिक जिल्हा, बागलाण तालुका, महाराष्ट्र.',
-      en: 'Baglan Taluka, Nashik District, Maharashtra, India.',
+      mr: 'खुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र.',
+      en: 'Khupkheda, Baglan, Nashik, Maharashtra, India.',
     },
     serviceArea: {
-      mr: 'बागलाण तालुका आणि नाशिक परिसरातील सर्व गावे',
-      en: 'Baglan Taluka and surrounding villages across Nashik district',
+      mr: 'खुपखेडा आणि बागलाण तालुक्यातील परिसर',
+      en: 'Khupkheda and surrounding areas in Baglan taluka',
     },
-    mapQuery: 'Baglan, Nashik, Maharashtra, India',
   },
 
-  // Operating Hours
   operatingHours: {
     mr: 'सकाळी ६:०० ते रात्री ९:०० (सोमवार ते रविवार)',
     en: '6:00 AM to 9:00 PM (Monday to Sunday)',
   },
 
-  // Trust Message
   experienceNote: {
-    mr: 'वेळेवर सेवा | योग्य दर | विश्वासार्ह काम',
-    en: 'Timely Service | Fair Pricing | Reliable Work',
+    mr: 'वेळेवर सेवा | विश्वासार्ह काम | थेट मालकाशी संपर्क',
+    en: 'Timely Service | Reliable Work | Direct Owner Contact',
   },
 };
 
-/**
- * Helper to build custom WhatsApp link for a specific service
- */
-export function getWhatsAppServiceLink(serviceNameMr: string, serviceNameEn: string, lang: 'mr' | 'en'): string {
-  const text = lang === 'mr'
-    ? `नमस्कार, मी तुमची Deore Tractor & Agricultural Services ही वेबसाइट पाहिली. मला तुमच्या "${serviceNameMr}" सेवेबद्दल माहिती आणि दर जाणून घ्यायचे आहेत. कृपया संपर्क साधावा.`
-    : `Hello, I visited your Deore Tractor & Agricultural Services website. I would like to inquire about your "${serviceNameEn}" service and rates. Please get in touch.`;
-  
+export function getWhatsAppServiceLink(
+  serviceNameMr: string,
+  serviceNameEn: string,
+  lang: Language
+): string {
+  const text =
+    lang === 'mr'
+      ? `नमस्कार, मी देवरे ट्रॅक्टर व कृषी सेवा यांची वेबसाइट पाहिली. मला "${serviceNameMr}" सेवेची उपलब्धता आणि दराबाबत माहिती हवी आहे. कृपया संपर्क साधावा.`
+      : `Hello, I visited the Deore Tractor & Agricultural Services website. I would like to inquire about availability and quotation for "${serviceNameEn}". Please get in touch.`;
+
   return `https://wa.me/${businessConfig.whatsapp.number}?text=${encodeURIComponent(text)}`;
 }
 
-/**
- * General WhatsApp Contact Link
- */
-export function getWhatsAppGeneralLink(lang: 'mr' | 'en'): string {
+export function getWhatsAppGeneralLink(lang: Language): string {
   const msg = businessConfig.whatsapp.prefilledMessage[lang];
   return `https://wa.me/${businessConfig.whatsapp.number}?text=${encodeURIComponent(msg)}`;
 }

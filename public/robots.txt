@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yourdomain.com/sitemap.xml
+# Update Sitemap URL with your confirmed production domain before publishing:
+# Sitemap: https://your-confirmed-domain/sitemap.xml

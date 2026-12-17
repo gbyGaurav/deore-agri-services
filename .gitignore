@@ -1,3 +1,8 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
 # Logs
 logs
 *.log
@@ -7,16 +12,34 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Node / Frontend build
 node_modules
 dist
 dist-ssr
 *.local
 
-# Editor directories and files
+# Python / Backend
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+
+# Local SQLite database & runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+backend/data/
+
+# Editor & OS files
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj

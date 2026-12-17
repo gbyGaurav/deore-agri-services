@@ -1,14 +1,13 @@
 import type { ServiceItem } from '../types';
 
 /**
- * =====================================================================
- * AGRICULTURAL SERVICES CONFIGURATION (कृषी सेवा यादी)
- * DEORE TRACTOR & AGRICULTURAL SERVICES / देवरे ट्रॅक्टर व कृषी सेवा
- * =====================================================================
- * All service details, images, descriptions and pricing placeholders.
- * All images are verified high-quality agricultural tractor photos.
- * Note: Actual tractor and implement photos can be placed here later.
- * =====================================================================
+ * AGRICULTURAL SERVICES CONFIGURATION
+ * Deore Tractor & Agricultural Services / देवरे ट्रॅक्टर व कृषी सेवा
+ *
+ * Visuals default to custom original SVG agricultural illustrations.
+ * When real client photographs become available, set `optionalImageUrl`
+ * (e.g., '/images/services/rotavator.jpg') and the UI will use them
+ * automatically with illustration fallback on load error.
  */
 
 export const agriculturalServices: ServiceItem[] = [
@@ -16,189 +15,105 @@ export const agriculturalServices: ServiceItem[] = [
     id: 'rotavator',
     name: {
       mr: 'रोटर (Rotavator)',
-      en: 'Rotavator / Rotary Tiller',
+      en: 'Rotor / Rotavator Work',
     },
     shortDescription: {
-      mr: 'शेतातील माती भुसभुशीत व बारीक करण्यासाठी आधुनिक रोटर मारून मिळेल.',
-      en: 'Efficient soil pulverization and fine seedbed preparation using heavy-duty rotavator.',
+      mr: 'शेतातील माती भुसभुशीत, समतल व बारीक करण्यासाठी रोटर सेवा.',
+      en: 'Soil pulverization and fine seedbed preparation using tractor rotavator.',
     },
     fullDescription: {
-      mr: 'पिकांच्या पेरणी किंवा लागवडीपूर्वी जमिनीतील माती बारीक, भुसभुशीत आणि समतल करण्यासाठी रोटरचा वापर केला जातो. शेणखत मिसळण्यासाठी आणि सेंद्रिय कचरा जमिनीत गाडण्यासाठी अत्यंत फायदेशीर.',
-      en: 'Used before sowing or planting to pulverize and level soil, mix farmyard manure, and incorporate crop residues uniformly into the earth.',
-    },
-    pricingPlaceholder: {
-      mr: 'दर जाणून घेण्यासाठी संपर्क साधा.',
-      en: 'Contact us to know rates.',
-    },
-    pricingUnit: {
-      mr: 'प्रति एकर / प्रति तास',
-      en: 'Per Acre / Per Hour',
-    },
-    pricingNote: {
-      mr: 'सर्व दर वाटाघाटीनुसार ठरवले जातील.',
-      en: 'All rates determined by negotiation.',
+      mr: 'पिकांच्या पेरणी किंवा लागवडीपूर्वी जमिनीतील माती बारीक, भुसभुशीत आणि समतल करण्यासाठी रोटरचा वापर केला जातो. शेणखत मिसळण्यासाठी आणि पिकांचे अवशेष जमिनीत गाडण्यासाठी उपयुक्त.',
+      en: 'Used before sowing or planting to pulverize and level soil, mix organic manure evenly, and prepare a clean seedbed.',
     },
     category: 'field-prep',
-    // Verified working: Tractor with rotavator tilling soil
-    imageUrl: 'https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=800&q=80',
     iconName: 'RotateCw',
     popular: true,
   },
   {
     id: 'cultivator-tiller',
     name: {
-      mr: 'टिलर (Cultivator / Tiller)',
-      en: 'Cultivator / Tiller',
+      mr: 'टिलर (Tiller / Cultivator)',
+      en: 'Tiller / Cultivator Work',
     },
     shortDescription: {
-      mr: 'शेतीची खोल मशागत आणि माती मोकळी करण्यासाठी दर्जेदार टिलर सेवा.',
-      en: 'Deep soil aeration, weed uprooting and thorough cultivation with multi-tyne tractor cultivator.',
+      mr: 'शेतीची मशागत, माती मोकळी करणे व तण काढण्यासाठी टिलर सेवा.',
+      en: 'Soil aeration, weed clearing, and cultivation with tractor tiller.',
     },
     fullDescription: {
-      mr: 'जमिनीची खोलवर मशागत करून माती मोकळी करणे, तण नष्ट करणे आणि हवेचे प्रमाण वाढवण्यासाठी टिलर उपयुक्त ठरतो. बागायत व कोरडवाहू शेतीसाठी परिपूर्ण काम.',
-      en: 'Provides aeration, breaks the dense upper crust, clears deep-rooted weeds, and prepares soft ground for secondary tillage operations.',
-    },
-    pricingPlaceholder: {
-      mr: 'दर जाणून घेण्यासाठी संपर्क साधा.',
-      en: 'Contact us to know rates.',
-    },
-    pricingUnit: {
-      mr: 'प्रति एकर / प्रति तास',
-      en: 'Per Acre / Per Hour',
-    },
-    pricingNote: {
-      mr: 'सर्व दर वाटाघाटीनुसार ठरवले जातील.',
-      en: 'All rates determined by negotiation.',
+      mr: 'जमिनीची मशागत करून माती मोकळी करणे, तण काढणे आणि जमिनीत हवा खेळती ठेवण्यासाठी टिलरचा वापर उपयुक्त ठरतो.',
+      en: 'Loosens compacted topsoil, removes surface weeds, and improves soil aeration for primary and secondary farm prep.',
     },
     category: 'cultivation',
-    // Verified working: Tractor with multi-shank cultivator tilling ground
-    imageUrl: 'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=800&q=80',
     iconName: 'Layers',
     popular: true,
   },
   {
     id: 'bed-making',
     name: {
-      mr: 'बेड पाडणे (Bed Making)',
-      en: 'Raised Bed Making',
+      mr: 'बेड पाडणे (Bed Shaping)',
+      en: 'Bed Shaping',
     },
     shortDescription: {
-      mr: 'पिकांच्या लागवडीसाठी व ठिबकसाठी योग्य आकाराचे व अंतराचे बेड तयार करून मिळतील.',
-      en: 'Precision raised bed making and furrowing for onions, vegetables, ginger, and drip crops.',
+      mr: 'पिकांच्या लागवडीसाठी व ठिबक सिंचनासाठी योग्य आकाराचे बेड तयार करणे.',
+      en: 'Shaping raised planting beds and furrows for vegetable and drip-irrigated crops.',
     },
     fullDescription: {
-      mr: 'कांदा, अद्रक, हळद, भाजीपाला व ठिबक सिंचनावरील पिकांसाठी अचूक रुंदीचे व उंचीचे वाफे (बेड) ट्रॅक्टर बेड मेकरने एका फेरीत परिपूर्ण पाडून मिळतील.',
-      en: 'Creates uniform raised planting beds with proper drainage furrows, ideal for drip irrigation pipelines and vegetable horticulture.',
-    },
-    pricingPlaceholder: {
-      mr: 'दर जाणून घेण्यासाठी संपर्क साधा.',
-      en: 'Contact us to know rates.',
-    },
-    pricingUnit: {
-      mr: 'प्रति एकर',
-      en: 'Per Acre',
-    },
-    pricingNote: {
-      mr: 'सर्व दर वाटाघाटीनुसार ठरवले जातील.',
-      en: 'All rates determined by negotiation.',
+      mr: 'कांदा, भाजीपाला व ठिबक सिंचनावरील पिकांसाठी योग्य रुंदीचे व उंचीचे वाफे (बेड) तयार करण्यासाठी बेड शेपिंग सेवा.',
+      en: 'Forms consistent raised beds and drainage furrows suitable for onions, vegetables, and drip-irrigation layouts.',
     },
     category: 'field-prep',
-    // Verified working: Tractor creating raised planting beds/ridges in farm
-    imageUrl: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80',
     iconName: 'Grid',
     popular: true,
   },
   {
     id: 'harrowing-wakhar',
     name: {
-      mr: 'वखर (Harrowing / Wakhar)',
-      en: 'Harrowing (Wakhar)',
+      mr: 'वखर (Wakhar / Harrowing)',
+      en: 'Vakhar / Harrowing Work',
     },
     shortDescription: {
-      mr: 'शेताची मशागत, मातीची ढेकळे फोडणे व जमीन सपाट करण्याचे काम.',
-      en: 'Secondary tillage, clod crushing and fine surface leveling with tractor disc harrow.',
+      mr: 'नांगरणीनंतर मातीची ढेकळे फोडणे व जमीन सपाट करण्याचे काम.',
+      en: 'Breaking soil clods and leveling farm land after primary tillage.',
     },
     fullDescription: {
-      mr: 'नांगरणीनंतर शेतात झालेली मोठी ढेकळे फोडणे, जमीन सपाट करणे आणि तण काढून टाकण्यासाठी वखराची पाळी अत्यंत आवश्यक असते.',
-      en: 'Essential secondary tillage to break hard clods, crush lumps, smooth topsoil, and provide uniform soil condition for sowing.',
-    },
-    pricingPlaceholder: {
-      mr: 'दर जाणून घेण्यासाठी संपर्क साधा.',
-      en: 'Contact us to know rates.',
-    },
-    pricingUnit: {
-      mr: 'प्रति एकर',
-      en: 'Per Acre',
-    },
-    pricingNote: {
-      mr: 'सर्व दर वाटाघाटीनुसार ठरवले जातील.',
-      en: 'All rates determined by negotiation.',
+      mr: 'नांगरणीनंतर शेतात झालेली ढेकळे फोडणे, जमीन सपाट करणे आणि तण नष्ट करण्यासाठी वखराची पाळी दिली जाते.',
+      en: 'Secondary tillage to crush large soil clods, smooth topsoil, and prepare an even surface prior to sowing.',
     },
     category: 'cultivation',
-    // Verified working: Tractor disc harrow breaking clods and leveling
-    imageUrl: 'https://images.unsplash.com/photo-1590682680695-43b964a3ae17?auto=format&fit=crop&w=800&q=80',
-    iconName: 'Trowel',
+    iconName: 'Shovel',
   },
   {
     id: 'ploughing-nangarani',
     name: {
-      mr: 'नांगरणी (Ploughing)',
-      en: 'Ploughing / Deep Tillage',
+      mr: 'नांगर (Nagar / Ploughing)',
+      en: 'Nagar / Ploughing Work',
     },
     shortDescription: {
-      mr: 'शेतीची प्राथमिक मशागत, खोल नांगरणी करून खालची सुपीक माती वर आणणे.',
-      en: 'Primary heavy deep ploughing to open dense soil layers and improve aeration.',
+      mr: 'शेतीची प्राथमिक व खोल नांगरणी करून जमीन मशागतीसाठी तयार करणे.',
+      en: 'Primary deep ploughing to turn soil layers and prepare fields for the season.',
     },
     fullDescription: {
-      mr: 'हंगामाच्या सुरुवातीला कडक झालेली जमीन खोलवर उकरून खालची सुपीक माती वर आणण्यासाठी आणि कीड व गवताची मुळे उन्हात वाळवण्यासाठी खोल नांगरणी केली जाते.',
-      en: 'Deep inversion ploughing opens dense soil layers, buries previous harvest stubble, and exposes deep pests/larvae to sunlight.',
-    },
-    pricingPlaceholder: {
-      mr: 'दर जाणून घेण्यासाठी संपर्क साधा.',
-      en: 'Contact us to know rates.',
-    },
-    pricingUnit: {
-      mr: 'प्रति एकर',
-      en: 'Per Acre',
-    },
-    pricingNote: {
-      mr: 'सर्व दर वाटाघाटीनुसार ठरवले जातील.',
-      en: 'All rates determined by negotiation.',
+      mr: 'हंगामाच्या सुरुवातीला कडक जमीन खोलवर नांगरून खालची माती वर आणण्यासाठी व जमीन भुसभुशीत ठेवण्यासाठी नांगरणी सेवा.',
+      en: 'Deep primary ploughing turns dense soil layers, buries crop stubble, and exposes soil to sunlight before monsoon or sowing.',
     },
     category: 'cultivation',
-    // Verified working: Heavy tractor ploughing soil
-    imageUrl: 'https://images.unsplash.com/photo-1530267981375-f0de937f5f13?auto=format&fit=crop&w=800&q=80',
     iconName: 'Compass',
   },
   {
     id: 'tractor-trolley',
     name: {
-      mr: 'ट्रॉली सेवा (Tractor Trolley)',
-      en: 'Tractor Trolley Transport',
+      mr: 'कृषी ट्रॉली सेवा (Agricultural Trolley)',
+      en: 'Agricultural Trolley Services',
     },
     shortDescription: {
-      mr: 'शेतीमाल, खते, ऊस, साहित्य आणि आवश्यक वस्तूंची विश्वासार्ह वाहतूक.',
-      en: 'Reliable haulage of farm produce, sugarcane, fertilizers, manure and agricultural materials.',
+      mr: 'शेतीमाल, खते, शेणखत आणि कृषी साहित्याची सुरक्षित वाहतूक.',
+      en: 'Tractor trolley transport for farm produce, manure, fertilizers, and farm materials.',
     },
     fullDescription: {
-      mr: 'शेतातून गोडाऊन किंवा बाजारसमितीपर्यंत शेतीमाल नेणे, उसाची वाहतूक, शेणखत, विटा, माती किंवा बांधकामाचे साहित्य सुरक्षित व वेळेवर पोहोचवण्यासाठी मजबूत ट्रॉली सेवा.',
-      en: 'Sturdy heavy-duty trolley for fast transport of harvested crops to local APMC mandis, organic manure, sugarcane haulage, and farm machinery supplies.',
-    },
-    pricingPlaceholder: {
-      mr: 'दर जाणून घेण्यासाठी संपर्क साधा.',
-      en: 'Contact us to know rates.',
-    },
-    pricingUnit: {
-      mr: 'प्रति फेरी (Trip) / अंतरानुसार',
-      en: 'Per Trip / Distance-based',
-    },
-    pricingNote: {
-      mr: 'सर्व दर वाटाघाटीनुसार ठरवले जातील.',
-      en: 'All rates determined by negotiation.',
+      mr: 'शेतातून बाजारपेठ किंवा गोडाऊनपर्यंत शेतीमाल, शेणखत, खते व इतर कृषी साहित्याची ट्रॅक्टर ट्रॉलीद्वारे वाहतूक.',
+      en: 'Reliable tractor-trolley haulage for harvested crops, organic manure, fertilizers, and essential farm supplies.',
     },
     category: 'transport',
-    // Verified working: Tractor with heavy haulage trolley/trailer
-    imageUrl: 'https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=800&q=80',
     iconName: 'Truck',
     popular: true,
   },
