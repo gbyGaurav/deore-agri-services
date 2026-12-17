@@ -35,8 +35,8 @@ def test_health_and_business_info(tmp_path: Path) -> None:
         r_b = client.get("/api/business-info")
         assert r_b.status_code == 200
         data = r_b.json()
-        assert "Khupkheda" in data["location_en"]
-        assert "खुपखेडा" in data["location_mr"]
+        assert "Kupkheda" in data["location_en"]
+        assert "कुपखेडा" in data["location_mr"]
         assert len(data["services"]) == 6
 
 
@@ -46,7 +46,7 @@ def test_inquiry_persistence_duplicate_guard_and_validation(tmp_path: Path) -> N
         payload = {
             "customer_name": "रमेश पाटील",
             "phone": "+91 98765-43210",
-            "village": "खुपखेडा",
+            "village": "कुपखेडा",
             "service_id": "rotavator",
             "area_or_duration": "३ एकर",
             "preferred_date": "2026-12-20",
@@ -97,7 +97,7 @@ def test_inquiry_rate_limiting(tmp_path: Path) -> None:
                 json={
                     "customer_name": f"Farmer {idx}",
                     "phone": f"987650000{idx}",
-                    "village": "Khupkheda",
+                    "village": "Kupkheda",
                     "service_id": svc,
                     "language": "en",
                     "whatsapp_consent": False,

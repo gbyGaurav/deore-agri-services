@@ -260,7 +260,7 @@ export const AdminDashboard: React.FC<{ onBackToSite: () => void }> = ({ onBackT
             </div>
             <div>
               <h1 className="text-sm sm:text-base font-extrabold">{businessConfig.businessName.en} — Admin</h1>
-              <p className="text-[11px] text-agri-300">Khupkheda, Baglan, Nashik</p>
+              <p className="text-[11px] text-agri-300">Kupkheda, Baglan, Nashik</p>
             </div>
           </div>
 

@@ -19,7 +19,7 @@ export interface FieldServiceRate {
 }
 
 export interface TrolleyDistanceRate {
-  id: 'below-5' | '5-7' | '8-19' | '20-39';
+  id: 'below-5' | '5-7' | '8-19' | '20-30' | 'above-30';
   distanceLabel: {
     mr: string;
     en: string;
@@ -75,10 +75,10 @@ export const fieldServiceRates: FieldServiceRate[] = [
       en: 'Bed Shaping',
     },
     rateDisplay: {
-      mr: '₹2,400 प्रति एकर',
-      en: '₹2,400/acre',
+      mr: '₹1,500 प्रति एकर',
+      en: '₹1,500/acre',
     },
-    amount: '₹2,400',
+    amount: '₹1,500',
     unit: {
       mr: 'प्रति एकर',
       en: '/acre',
@@ -159,10 +159,10 @@ export const trolleyDistanceRates: TrolleyDistanceRate[] = [
     isConfirmedAmount: false,
   },
   {
-    id: '20-39',
+    id: '20-30',
     distanceLabel: {
-      mr: '२०–३९ किमी (फक्त ट्रॉली वाहतूक)',
-      en: '20–39 km (Transport only)',
+      mr: '२०–३० किमी (फक्त ट्रॉली वाहतूक)',
+      en: '20–30 km (Transport only)',
     },
     rateText: {
       mr: '₹2,500',
@@ -170,13 +170,25 @@ export const trolleyDistanceRates: TrolleyDistanceRate[] = [
     },
     isConfirmedAmount: true,
   },
+  {
+    id: 'above-30',
+    distanceLabel: {
+      mr: '३० किमी पेक्षा जास्त',
+      en: 'Above 30 km',
+    },
+    rateText: {
+      mr: 'दरासाठी मालकांशी संपर्क साधा',
+      en: 'Contact owner for pricing',
+    },
+    isConfirmedAmount: false,
+  },
 ];
 
 export function getServiceRateBadgeText(serviceId: ServiceId, lang: 'mr' | 'en'): string {
   if (serviceId === 'tractor-trolley') {
     return lang === 'mr'
-      ? '५–७ किमी: ₹1,000 | २०–३९ किमी: ₹2,500'
-      : '5–7 km: ₹1,000 | 20–39 km: ₹2,500';
+      ? '५–७ किमी: ₹1,000 | २०–३० किमी: ₹2,500'
+      : '5–7 km: ₹1,000 | 20–30 km: ₹2,500';
   }
   const match = fieldServiceRates.find((r) => r.serviceId === serviceId);
   return match ? match.rateDisplay[lang] : '';

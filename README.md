@@ -11,7 +11,7 @@ Marathi-first bilingual agricultural services website, customer inquiry system, 
 - **Business Name (Marathi):** देवरे ट्रॅक्टर व कृषी सेवा
 - **Business Name (English):** Deore Tractor & Agricultural Services
 - **Owner:** Bharat Yashwant Deore (भारत यशवंत देवरे)
-- **Location:** Khupkheda, Baglan, Nashik, Maharashtra, India (खुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र)
+- **Location:** Kupkheda, Baglan, Nashik, Maharashtra, India (कुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र)
 - **Services:**
   1. Rotor / Rotavator Work (`रोटर`)
   2. Tiller / Cultivator Work (`टिलर`)
@@ -27,7 +27,7 @@ Marathi-first bilingual agricultural services website, customer inquiry system, 
 
 1. **Phone & WhatsApp Number:** Confirm `+91 9850607813` is the active number for calls and WhatsApp.
 2. **Operating Hours:** Confirm `6:00 AM to 9:00 PM (Monday to Sunday)` is accurate.
-3. **Service Availability & Coverage:** Confirm nearby villages served around Khupkheda and seasonal availability.
+3. **Service Availability & Coverage:** Confirm nearby villages served within the 20 km radius of Kupkheda and seasonal availability.
 4. **Real Photographs:** Optionally provide real photos of the tractor and implements to replace the representative SVG illustrations (`optionalImageUrl` in `src/config/services.ts`).
 5. **Workflow Preference:** Confirm whether the owner wants inquiry requests only (current implementation) or calendar slot scheduling.
 6. **AI Assistant Approval:** Confirm whether to keep the deterministic grounded assistant (`AI_ASSISTANT_ENABLED=false`, default) or enable Gemini (`AI_ASSISTANT_ENABLED=true` with `GEMINI_API_KEY`).

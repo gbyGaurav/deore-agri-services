@@ -6,14 +6,21 @@ import test from 'node:test';
 
 const root = path.resolve(import.meta.dirname, '..');
 
-test('location is Khupkheda without pending placeholders or invented PIN/coordinates', () => {
+test('location is Kupkheda without outdated Khupkheda spelling, pending placeholders, or invented PIN/coordinates', () => {
   const businessTs = fs.readFileSync(path.join(root, 'src/config/business.ts'), 'utf8');
   const translationsTs = fs.readFileSync(path.join(root, 'src/config/translations.ts'), 'utf8');
   const availabilityTsx = fs.readFileSync(path.join(root, 'src/components/AvailabilitySection.tsx'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const contactTsx = fs.readFileSync(path.join(root, 'src/components/ContactSection.tsx'), 'utf8');
+  const heroTsx = fs.readFileSync(path.join(root, 'src/components/Hero.tsx'), 'utf8');
+  const adminTsx = fs.readFileSync(path.join(root, 'src/components/AdminDashboard.tsx'), 'utf8');
+  const localAstTs = fs.readFileSync(path.join(root, 'src/config/localAssistant.ts'), 'utf8');
 
-  assert.match(businessTs, /Khupkheda, Baglan, Nashik, Maharashtra, India/);
-  assert.match(businessTs, /खुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र/);
-  assert.doesNotMatch(businessTs + translationsTs + availabilityTsx, /Pending confirmation|लवकरच निश्चित होईल/);
+  assert.match(businessTs, /Kupkheda, Baglan, Nashik, Maharashtra, India/);
+  assert.match(businessTs, /कुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र/);
+  const activeBundle = businessTs + translationsTs + availabilityTsx + indexHtml + contactTsx + heroTsx + adminTsx;
+  assert.doesNotMatch(activeBundle, /Pending confirmation|लवकरच निश्चित होईल|Khupkheda|खुपखेडा/);
+  assert.doesNotMatch(localAstTs, /2,400|20–39|२०–३९/);
 });
 
 test('confirmed 7 pricing rates, negotiable notice, trolley rules, and contract pricing are configured accurately', () => {
@@ -27,30 +34,31 @@ test('confirmed 7 pricing rates, negotiable notice, trolley rules, and contract 
   assert.match(appTsx, /<PricingSection/);
   assert.doesNotMatch(pricingTs, /unsplash\.com/);
 
-  // Verify all 7 owner-confirmed rates & units
+  // Verify all 7 owner-confirmed rates & all 5 trolley bands
   for (const snippet of [
     '₹1,200/hour',
     '₹1,200 प्रति तास',
     '₹1,800/acre',
     '₹1,800 प्रति एकर',
-    '₹2,400/acre',
-    '₹2,400 प्रति एकर',
     '₹1,500/acre',
     '₹1,500 प्रति एकर',
     '5–7 km',
     '५–७ किमी',
     '₹1,000',
-    '20–39 km',
-    '२०–३९ किमी',
+    '20–30 km',
+    '२०–३० किमी',
     '₹2,500',
     'Below 5 km',
     '५ किमी पेक्षा कमी',
     '8–19 km',
     '८–१९ किमी',
+    'Above 30 km',
+    '३० किमी पेक्षा जास्त',
     'उक्त / ठेका पद्धतीसाठी चौकशी',
   ]) {
     assert.ok(pricingTs.includes(snippet), `Expected pricing config to contain: ${snippet}`);
   }
+  assert.doesNotMatch(pricingTs, /2,400|20–39|२०–३९/);
 
   // Verify required bilingual copy: negotiability, trolley notice, contract pricing, and 20 km service radius
   for (const phrase of [
@@ -70,8 +78,8 @@ test('confirmed 7 pricing rates, negotiable notice, trolley rules, and contract 
     assert.ok(translationsTs.includes(phrase), `Expected translations to contain: ${phrase}`);
   }
 
-  assert.match(businessTs, /आमच्या सेवा खुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत\./);
-  assert.match(businessTs, /Our agricultural services are available within a 20 km radius of Khupkheda village\./);
+  assert.match(businessTs, /आमच्या सेवा कुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत\./);
+  assert.match(businessTs, /Our agricultural services are available within a 20 km radius of Kupkheda village\./);
   assert.match(businessTs, /👤 नाव:/);
   assert.match(businessTs, /👤 Name:/);
   assert.doesNotMatch(

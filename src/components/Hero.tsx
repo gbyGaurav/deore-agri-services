@@ -75,7 +75,7 @@ export const Hero: React.FC = () => {
             <span className="text-agri-400">•</span>
             <span className="flex items-center gap-1.5 text-white">
               <ShieldCheck className="w-4 h-4 text-amberGold-400" />
-              {language === 'mr' ? 'खुपखेडा व २० किमी परिसर' : 'Khupkheda • 20 km Radius'}
+              {language === 'mr' ? 'कुपखेडा व २० किमी परिसर' : 'Kupkheda • 20 km Radius'}
             </span>
           </div>
 

@@ -36,7 +36,7 @@ HINGLISH_MARKERS = {
 MARATHI_MARKERS = {
     "आहे", "आहेत", "का", "किती", "कुठे", "कसे", "कोण", "कोणकोणत्या",
     "मला", "तुम्ही", "तुमचा", "माहिती", "सांगा", "करा", "हवी", "हवे", "कृपया",
-    "नमस्कार", "नांगर", "रोटर", "वखर", "बेड", "ट्रॉली", "खुपखेडा", "बागलाण",
+    "नमस्कार", "नांगर", "रोटर", "वखर", "बेड", "ट्रॉली", "कुपखेडा", "खुपखेडा", "बागलाण",
 }
 
 INJECTION_PATTERNS = [
@@ -50,7 +50,7 @@ ASSISTANT_TOOLS: list[ToolDefinition] = [
         name="search_business_info",
         description=(
             "Search Deore Tractor & Agricultural Services verified knowledge base for services, "
-            "location (Khupkheda, Baglan, Nashik), contact details, hours, and inquiry process."
+            "location (Kupkheda, Baglan, Nashik), contact details, hours, and inquiry process."
         ),
         parameters={
             "type": "object",

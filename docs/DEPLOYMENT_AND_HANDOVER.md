@@ -2,7 +2,7 @@
 
 **Client:** Deore Tractor & Agricultural Services (देवरे ट्रॅक्टर व कृषी सेवा)  
 **Owner:** Bharat Yashwant Deore  
-**Location:** Khupkheda, Baglan, Nashik, Maharashtra, India  
+**Location:** Kupkheda, Baglan, Nashik, Maharashtra, India  
 **Monthly Infrastructure Target:** ₹0 / month (Free Tiers Only)
 
 ---

@@ -133,7 +133,7 @@ def test_backup_export_and_idempotent_restore_round_trip(tmp_path: Path) -> None
             json={
                 "customer_name": "संदीप जाधव",
                 "phone": "9876543210",
-                "village": "खुपखेडा",
+                "village": "कुपखेडा",
                 "service_id": "rotavator",
                 "area_or_duration": "3 एकर",
                 "preferred_date": "2026-12-20",
@@ -168,4 +168,4 @@ def test_backup_export_and_idempotent_restore_round_trip(tmp_path: Path) -> None
         rows = listing.json()["inquiries"]
         assert len(rows) == 1
         assert rows[0]["reference_code"] == ref_code
-        assert rows[0]["village"] == "खुपखेडा"
+        assert rows[0]["village"] == "कुपखेडा"

@@ -27,7 +27,7 @@ class MockAgriLLM(BaseLLMProvider):
             payload = json.loads(last.content)
             if last.tool_name == "search_business_info":
                 return LLMResponse(
-                    text="रोटर, टिलर, बेड पाडणे, वखर, नांगर व कृषी ट्रॉली सेवा खुपखेडा (बागलाण, नाशिक) येथे उपलब्ध आहेत. दरासाठी +91 9850607813 वर संपर्क साधा."
+                    text="रोटर, टिलर, बेड पाडणे, वखर, नांगर व कृषी ट्रॉली सेवा कुपखेडा (बागलाण, नाशिक) येथे उपलब्ध आहेत. दरासाठी +91 9850607813 वर संपर्क साधा."
                 )
             if last.tool_name == "submit_service_inquiry":
                 return LLMResponse(
@@ -44,7 +44,7 @@ class MockAgriLLM(BaseLLMProvider):
                         arguments={
                             "customer_name": "Kiran Pawar",
                             "phone": "9812345678",
-                            "village": "Khupkheda",
+                            "village": "Kupkheda",
                             "service_id": "bed-making",
                             "area_or_duration": "2 Acres",
                         },
@@ -97,7 +97,7 @@ def test_assistant_works_safely_when_ai_disabled(tmp_path: Path) -> None:
         # English services query -> retrieves KB
         r_en = client.post("/api/assistant/chat", json={"message": "What services do you offer?"})
         assert r_en.status_code == 200
-        assert "Khupkheda" in r_en.json()["reply"]
+        assert "Kupkheda" in r_en.json()["reply"]
 
         # Hinglish query -> handled cleanly without price invention
         r_hl = client.post("/api/assistant/chat", json={"message": "tractor rotor ka rate kitna hai?"})
@@ -136,4 +136,4 @@ def test_assistant_ai_mode_inquiry_tool_injection_and_fallback(tmp_path: Path) -
     with TestClient(app_fail) as client_fail:
         r_fb = client_fail.post("/api/assistant/chat", json={"message": "Where is your tractor service located?"})
         assert r_fb.status_code == 200
-        assert "Khupkheda" in r_fb.json()["reply"]
+        assert "Kupkheda" in r_fb.json()["reply"]

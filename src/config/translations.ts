@@ -13,8 +13,8 @@ export const translations = {
       skipToContent: 'मुख्य भागावर जा',
     },
     hero: {
-      badge: 'खुपखेडा • बागलाण तालुका • नाशिक जिल्हा',
-      taglineBadge: 'खुपखेडा व बागलाण परिसरातील विश्वासू कृषी सेवा',
+      badge: 'कुपखेडा • बागलाण तालुका • नाशिक जिल्हा',
+      taglineBadge: 'कुपखेडा व बागलाण परिसरातील विश्वासू कृषी सेवा',
       heading: 'शेतीच्या प्रत्येक कामासाठी, विश्वासाचं एकच ठिकाण!',
       subheading:
         'भारत यशवंत देवरे यांची देवरे ट्रॅक्टर व कृषी सेवा — रोटर, टिलर, बेड पाडणे, वखर, नांगर व कृषी ट्रॉली सेवांसाठी थेट संपर्क साधा.',
@@ -25,18 +25,18 @@ export const translations = {
       directContactBadge: 'थेट भारत यशवंत देवरे यांच्याशी संपर्क — मध्यस्थ नाही',
       statTractor: 'शेतीच्या मशागतीसाठी सुस्थितीतील ट्रॅक्टर सेवा',
       statTrolley: 'कृषी माल व साहित्य वाहतुकीसाठी ट्रॉली सुविधा',
-      statLocation: 'खुपखेडा, बागलाण तालुका, नाशिक जिल्हा',
+      statLocation: 'कुपखेडा, बागलाण तालुका, नाशिक जिल्हा',
       illustrationLabel: 'प्रातिनिधिक कृषी चित्र',
     },
     about: {
       badge: 'आमची ओळख',
       heading: 'आमच्याबद्दल',
-      p1: 'देवरे ट्रॅक्टर व कृषी सेवा ही भारत यशवंत देवरे यांची शेतीविषयक सेवा आहे. खुपखेडा, बागलाण तालुका, नाशिक जिल्हा येथील व परिसरातील शेतकऱ्यांसाठी रोटर, टिलर, बेड पाडणे, वखर, नांगरणी आणि ट्रॉलीद्वारे वाहतूक अशा सेवा उपलब्ध करून दिल्या जातात.',
+      p1: 'देवरे ट्रॅक्टर व कृषी सेवा ही भारत यशवंत देवरे यांची शेतीविषयक सेवा आहे. कुपखेडा, बागलाण तालुका, नाशिक जिल्हा येथील व परिसरातील शेतकऱ्यांसाठी रोटर, टिलर, बेड पाडणे, वखर, नांगरणी आणि ट्रॉलीद्वारे वाहतूक अशा सेवा उपलब्ध करून दिल्या जातात.',
       p2: 'शेतीच्या हंगामात वेळेवर आणि प्रामाणिक मशागत मिळावी, थेट मालकाशी संवाद साधून कामाचे नियोजन व्हावे व दर वाटाघाटीनुसार योग्य ठरावेत हा आमचा प्रामाणिक प्रयत्न असतो.',
       highlights: [
         'रोटर, टिलर, बेड शेपिंग, वखर, नांगर व ट्रॉली सेवा',
         'थेट मालक भारत यशवंत देवरे यांच्याशी संवाद',
-        'खुपखेडा गावापासून २० किमी परिसरात सेवा उपलब्धता',
+        'कुपखेडा गावापासून २० किमी परिसरात सेवा उपलब्धता',
         'पारदर्शक दर, ठेका पद्धत (उक्त) व बोलणीने अंतिम दर निश्चिती',
       ],
       ownerTitle: 'मालक: भारत यशवंत देवरे',
@@ -69,9 +69,9 @@ export const translations = {
       negotiableNote:
         'खाली दिलेले सर्व दर संदर्भ दर असून अंतिम दर कामाचे स्वरूप, जमिनीची स्थिती व थेट बोलणीनुसार ठरवले जातील.',
       fieldServicesTitle: 'शेती मशागत सेवांचे दर',
-      fieldServicesScope: 'खुपखेडा गावापासून २० किमी परिसरात उपलब्ध',
+      fieldServicesScope: 'कुपखेडा गावापासून २० किमी परिसरात उपलब्ध',
       trolleyTitle: 'कृषी ट्रॉली वाहतूक दर',
-      trolleyScopeBadge: '२०–३९ किमी दर फक्त ट्रॉली वाहतुकीसाठी लागू',
+      trolleyScopeBadge: '२०–३० किमी दर फक्त ट्रॉली वाहतुकीसाठी (३० किमी+ साठी संपर्क साधा)',
       trolleyDistanceCol: 'अंतर',
       trolleyRateCol: 'वाहतूक दर (बोलणीयोग्य)',
       trolleyNote:
@@ -109,7 +109,7 @@ export const translations = {
           desc: 'जमिनीचा प्रकार, कामाचे स्वरूप व क्षेत्रफळ पाहून प्रत्यक्ष बोलणीनंतर योग्य दर ठरवले जातात.',
         },
         {
-          title: 'खुपखेडा व बागलाण परिसराची जाण',
+          title: 'कुपखेडा व बागलाण परिसराची जाण',
           desc: 'स्थानिक माती, पिके आणि हंगामी गरजांची माहिती असल्याने शेतीनुसार योग्य मशागत करता येते.',
         },
         {
@@ -146,10 +146,10 @@ export const translations = {
       heading: 'सेवा स्थान आणि कार्यक्षेत्र',
       subheading: 'कामाची उपलब्धता हंगाम आणि पूर्वनोंदणीवर अवलंबून असते. अचूक वेळेसाठी आगाऊ संपर्क साधा.',
       locationLabel: 'मुख्य स्थान',
-      locationValue: 'खुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र.',
+      locationValue: 'कुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र.',
       areaLabel: 'सेवा क्षेत्र',
-      areaValue: 'आमच्या सेवा खुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत.',
-      trolleyAreaNote: 'फक्त कृषी ट्रॉली वाहतुकीसाठी २०–३९ किमी पर्यंत स्वतंत्र दर लागू आहेत.',
+      areaValue: 'आमच्या सेवा कुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत.',
+      trolleyAreaNote: 'फक्त कृषी ट्रॉली वाहतुकीसाठी २०–३० किमी पर्यंत दर लागू; ३० किमी पेक्षा जास्त अंतरासाठी संपर्क साधा.',
       hoursLabel: 'संपर्काची वेळ',
       hoursValue: 'सकाळी ६:०० ते रात्री ९:०० (सोमवार ते रविवार) — मालकाच्या उपलब्धतेनुसार',
       quoteLabel: 'दर व बुकिंग सूचना',
@@ -166,7 +166,7 @@ export const translations = {
       whatsappDesc: 'कामाचा तपशील किंवा शेताचे लोकेशन पाठवण्यासाठी',
       whatsappBadge: 'संदेश केव्हाही पाठवा (सकाळी ६ ते रात्री ९ प्रतिसाद)',
       locationTitle: 'स्थान',
-      locationDesc: 'खुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र',
+      locationDesc: 'कुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र',
       hoursTitle: 'संपर्क वेळ',
       directCallBtn: 'आता फोन करा',
       whatsappChatBtn: 'WhatsApp उघडा',
@@ -177,7 +177,7 @@ export const translations = {
       labelPhone: 'मोबाईल नंबर *',
       placeholderPhone: '१० अंकी मोबाईल नंबर (उदा. 98XXXXXXXX)',
       labelVillage: 'गावाचे नाव *',
-      placeholderVillage: 'उदा. खुपखेडा / जवळचे गाव',
+      placeholderVillage: 'उदा. कुपखेडा / जवळचे गाव',
       labelService: 'आवश्यक सेवा *',
       contractToggleLabel: 'संपूर्ण शेतासाठी "ठेका पद्धत (उक्त)" अंतर्गत दर विचारायचे आहेत',
       contractSelectedHint: 'ठेका पद्धत (उक्त) निवडली आहे — चौकशीत "उक्त / ठेका पद्धतीसाठी चौकशी" नोंदवले जाईल.',
@@ -195,15 +195,15 @@ export const translations = {
       instantWaNote: 'बटन दाबताच तुमच्या मोबाईलवर सविस्तर तपशीलासह WhatsApp आपोआप उघडेल.',
       mapTitle: 'सेवा परिसर व नकाशा',
       mapDesc:
-        'आमच्या सेवा खुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत. ट्रॉली वाहतुकीसाठी २०–३९ किमी पर्यंत स्वतंत्र दर लागू आहेत. अचूक लोकेशन WhatsApp वर शेअर करू शकता.',
-      mapRegionBadge: 'खुपखेडापासून २० किमी सेवा परिसर',
+        'आमच्या सेवा कुपखेडा गावापासून २० किमी परिसरात उपलब्ध आहेत. ट्रॉली वाहतुकीसाठी २०–३० किमी पर्यंत दर लागू असून ३० किमी पेक्षा जास्त अंतरासाठी फोनवर संपर्क साधावा. अचूक लोकेशन WhatsApp वर शेअर करू शकता.',
+      mapRegionBadge: 'कुपखेडापासून २० किमी सेवा परिसर',
       mapLocationNote:
         'अचूक शेताचे लोकेशन शेतकरी WhatsApp वर थेट शेअर करू शकतात. सर्व दर व वेळा थेट मालकाशी बोलून निश्चित केल्या जातील.',
-      serviceAreaBadge: 'सेवा क्षेत्र: खुपखेडा गावापासून २० किमी परिसर',
+      serviceAreaBadge: 'सेवा क्षेत्र: कुपखेडा गावापासून २० किमी परिसर',
     },
     footer: {
       aboutText:
-        'देवरे ट्रॅक्टर व कृषी सेवा — भारत यशवंत देवरे, खुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र.',
+        'देवरे ट्रॅक्टर व कृषी सेवा — भारत यशवंत देवरे, कुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र.',
       quickLinks: 'महत्त्वाचे दुवे',
       servicesTitle: 'उपलब्ध सेवा',
       contactInfo: 'संपर्क माहिती',
@@ -223,7 +223,7 @@ export const translations = {
       disclaimer:
         'येथे फक्त सेवा व संपर्काची माहिती मिळते. सर्व दर बोलणीयोग्य असून अंतिम दर व वेळ भारत देवरे यांच्याशी बोलूनच ठरतील.',
       greeting:
-        'नमस्कार! मी देवरे ट्रॅक्टर व कृषी सेवा (खुपखेडा, बागलाण) यांचा सेवा सहायक आहे. तुम्ही उपलब्ध ६ कृषी सेवांबद्दल विचारू शकता किंवा सेवा विनंती नोंदवू शकता.',
+        'नमस्कार! मी देवरे ट्रॅक्टर व कृषी सेवा (कुपखेडा, बागलाण) यांचा सेवा सहायक आहे. तुम्ही उपलब्ध ६ कृषी सेवांबद्दल विचारू शकता किंवा सेवा विनंती नोंदवू शकता.',
       placeholder: 'मराठी, English किंवा Hinglish मध्ये विचारा...',
       send: 'पाठवा',
       clear: 'साफ़ करा',
@@ -250,7 +250,7 @@ export const translations = {
       skipToContent: 'Skip to main content',
     },
     hero: {
-      badge: 'Khupkheda • Baglan Taluka • Nashik District',
+      badge: 'Kupkheda • Baglan Taluka • Nashik District',
       taglineBadge: 'Trusted Local Tractor & Farm Services',
       heading: 'Reliable Tractor & Agricultural Services for Your Farm',
       subheading:
@@ -262,18 +262,18 @@ export const translations = {
       directContactBadge: 'Direct Contact with Bharat Yashwant Deore — No Middlemen',
       statTractor: 'Well-maintained tractor & agricultural implements',
       statTrolley: 'Tractor trolley haulage for farm produce & supplies',
-      statLocation: 'Khupkheda, Baglan, Nashik, Maharashtra, India',
+      statLocation: 'Kupkheda, Baglan, Nashik, Maharashtra, India',
       illustrationLabel: 'Representative Agricultural Illustration',
     },
     about: {
       badge: 'About Us',
       heading: 'About Deore Tractor & Agricultural Services',
-      p1: 'Deore Tractor & Agricultural Services, owned by Bharat Yashwant Deore, serves farmers in Khupkheda, Baglan taluka, Nashik district, Maharashtra. We provide rotor/rotavator, tiller, bed shaping, vakhar/harrowing, ploughing, and agricultural trolley services.',
+      p1: 'Deore Tractor & Agricultural Services, owned by Bharat Yashwant Deore, serves farmers in Kupkheda, Baglan taluka, Nashik district, Maharashtra. We provide rotor/rotavator, tiller, bed shaping, vakhar/harrowing, ploughing, and agricultural trolley services.',
       p2: 'We focus on dependable field work, direct communication with the owner without middlemen, and fair pricing discussed directly based on the actual farm work.',
       highlights: [
         'Six essential tractor and trolley operations',
         'Direct communication with owner Bharat Yashwant Deore',
-        'Available within a 20 km radius of Khupkheda village',
+        'Available within a 20 km radius of Kupkheda village',
         'Transparent negotiable rates & contract-based pricing option',
       ],
       ownerTitle: 'Owner: Bharat Yashwant Deore',
@@ -306,9 +306,9 @@ export const translations = {
       negotiableNote:
         'Listed rates are reference rates and remain negotiable based on soil conditions, work scope, and direct discussion.',
       fieldServicesTitle: 'Field & Cultivation Service Rates',
-      fieldServicesScope: 'Available within a 20 km radius of Khupkheda village',
+      fieldServicesScope: 'Available within a 20 km radius of Kupkheda village',
       trolleyTitle: 'Agricultural Trolley Transport Rates',
-      trolleyScopeBadge: '20–39 km applies solely to trolley transport',
+      trolleyScopeBadge: '20–30 km applies solely to trolley transport (contact owner above 30 km)',
       trolleyDistanceCol: 'Distance',
       trolleyRateCol: 'Transport Rate (Negotiable)',
       trolleyNote:
@@ -346,7 +346,7 @@ export const translations = {
           desc: 'Every quotation is discussed transparently based on soil condition, work type, area, and distance.',
         },
         {
-          title: 'Familiarity with Khupkheda & Baglan',
+          title: 'Familiarity with Kupkheda & Baglan',
           desc: 'Experience with regional crops and seasonal field requirements across Baglan taluka.',
         },
         {
@@ -383,10 +383,10 @@ export const translations = {
       heading: 'Service Coverage & Operating Hours',
       subheading: 'Field work depends on seasonal schedule and weather. Please inquire ahead to confirm availability.',
       locationLabel: 'Base Location',
-      locationValue: 'Khupkheda, Baglan, Nashik, Maharashtra, India.',
+      locationValue: 'Kupkheda, Baglan, Nashik, Maharashtra, India.',
       areaLabel: 'Service Area',
-      areaValue: 'Our agricultural services are available within a 20 km radius of Khupkheda village.',
-      trolleyAreaNote: 'Separate 20–39 km rate applies only to Agricultural Trolley transportation.',
+      areaValue: 'Our agricultural services are available within a 20 km radius of Kupkheda village.',
+      trolleyAreaNote: 'Separate 20–30 km rate applies only to Agricultural Trolley transport; contact owner above 30 km.',
       hoursLabel: 'Contact Hours',
       hoursValue: '6:00 AM to 9:00 PM (Monday to Sunday) — subject to field schedule',
       quoteLabel: 'Rates & Booking Policy',
@@ -403,7 +403,7 @@ export const translations = {
       whatsappDesc: 'Share work details or field location on WhatsApp',
       whatsappBadge: 'Message anytime (responses 6 AM – 9 PM)',
       locationTitle: 'Location',
-      locationDesc: 'Khupkheda, Baglan, Nashik, Maharashtra, India',
+      locationDesc: 'Kupkheda, Baglan, Nashik, Maharashtra, India',
       hoursTitle: 'Contact Hours',
       directCallBtn: 'Call Now',
       whatsappChatBtn: 'Open WhatsApp',
@@ -414,7 +414,7 @@ export const translations = {
       labelPhone: 'Mobile Number *',
       placeholderPhone: '10-digit mobile number (e.g. 98XXXXXXXX)',
       labelVillage: 'Village Name *',
-      placeholderVillage: 'e.g. Khupkheda or nearby village',
+      placeholderVillage: 'e.g. Kupkheda or nearby village',
       labelService: 'Required Service *',
       contractToggleLabel: 'I want to inquire about Contract-Based Pricing for the entire farm',
       contractSelectedHint: 'Contract pricing selected — your inquiry will include "उक्त / ठेका पद्धतीसाठी चौकशी".',
@@ -432,15 +432,15 @@ export const translations = {
       instantWaNote: 'Tapping this button opens WhatsApp immediately with all your inquiry details pre-filled.',
       mapTitle: 'Service Area & Map',
       mapDesc:
-        'Our agricultural services are available within a 20 km radius of Khupkheda village. A separate 20–39 km rate applies only to Agricultural Trolley transport. Share live field location on WhatsApp.',
-      mapRegionBadge: '20 km Radius Around Khupkheda',
+        'Our agricultural services are available within a 20 km radius of Kupkheda village. A separate 20–30 km rate applies to Agricultural Trolley transport (contact owner above 30 km). Share live field location on WhatsApp.',
+      mapRegionBadge: '20 km Radius Around Kupkheda',
       mapLocationNote:
         'Farmers can share exact field pins directly over WhatsApp. All rates and bookings are confirmed directly with Bharat Yashwant Deore.',
-      serviceAreaBadge: 'Serving within 20 km radius of Khupkheda',
+      serviceAreaBadge: 'Serving within 20 km radius of Kupkheda',
     },
     footer: {
       aboutText:
-        'Deore Tractor & Agricultural Services — Bharat Yashwant Deore, Khupkheda, Baglan, Nashik, Maharashtra, India.',
+        'Deore Tractor & Agricultural Services — Bharat Yashwant Deore, Kupkheda, Baglan, Nashik, Maharashtra, India.',
       quickLinks: 'Quick Links',
       servicesTitle: 'Our Services',
       contactInfo: 'Contact Details',
@@ -460,7 +460,7 @@ export const translations = {
       disclaimer:
         'Provides general service info and inquiry intake only. All rates are negotiable and final rates/schedules are confirmed directly by Bharat Deore.',
       greeting:
-        'Namaste! I am the service inquiry assistant for Deore Tractor & Agricultural Services (Khupkheda, Baglan). Ask about our six tractor services or submit an inquiry.',
+        'Namaste! I am the service inquiry assistant for Deore Tractor & Agricultural Services (Kupkheda, Baglan). Ask about our six tractor services or submit an inquiry.',
       placeholder: 'Ask in Marathi, English, or Hinglish...',
       send: 'Send',
       clear: 'Clear',

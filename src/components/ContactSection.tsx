@@ -100,8 +100,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
     const message =
       language === 'mr'
-        ? `नमस्कार, मी देवरे ट्रॅक्टर व कृषी सेवा (खुपखेडा, बागलाण, नाशिक) यांची वेबसाइट पाहिली. मला शेतीच्या ट्रॅक्टर कामाच्या उपलब्धतेबद्दल आणि दराबाबत चौकशी करायची आहे:\n\n👤 नाव: ${customerName.trim() || '-'}\n📞 मोबाईल: ${phone.trim() || '-'}\n📍 गाव: ${villageText}\n🚜 सेवा: ${serviceName}\n🌾 क्षेत्रफळ/वेळ: ${areaText}\n📅 पसंतीची तारीख: ${dateText}${noteText ? `\n📝 अतिरिक्त माहिती: ${noteText}` : ''}\n\nकृपया संपर्क साधावा. धन्यवाद!`
-        : `Hello, I visited the Deore Tractor & Agricultural Services website (Khupkheda, Baglan, Nashik). I would like to inquire about tractor service availability and negotiable rates:\n\n👤 Name: ${customerName.trim() || '-'}\n📞 Mobile: ${phone.trim() || '-'}\n📍 Village: ${villageText}\n🚜 Service: ${serviceName}\n🌾 Area/Duration: ${areaText}\n📅 Preferred Date: ${dateText}${noteText ? `\n📝 Additional Note: ${noteText}` : ''}\n\nPlease get in touch. Thank you!`;
+        ? `नमस्कार, मी देवरे ट्रॅक्टर व कृषी सेवा (कुपखेडा, बागलाण, नाशिक) यांची वेबसाइट पाहिली. मला शेतीच्या ट्रॅक्टर कामाच्या उपलब्धतेबद्दल आणि दराबाबत चौकशी करायची आहे:\n\n👤 नाव: ${customerName.trim() || '-'}\n📞 मोबाईल: ${phone.trim() || '-'}\n📍 गाव: ${villageText}\n🚜 सेवा: ${serviceName}\n🌾 क्षेत्रफळ/वेळ: ${areaText}\n📅 पसंतीची तारीख: ${dateText}${noteText ? `\n📝 अतिरिक्त माहिती: ${noteText}` : ''}\n\nकृपया संपर्क साधावा. धन्यवाद!`
+        : `Hello, I visited the Deore Tractor & Agricultural Services website (Kupkheda, Baglan, Nashik). I would like to inquire about tractor service availability and negotiable rates:\n\n👤 Name: ${customerName.trim() || '-'}\n📞 Mobile: ${phone.trim() || '-'}\n📍 Village: ${villageText}\n🚜 Service: ${serviceName}\n🌾 Area/Duration: ${areaText}\n📅 Preferred Date: ${dateText}${noteText ? `\n📝 Additional Note: ${noteText}` : ''}\n\nPlease get in touch. Thank you!`;
 
     return `https://wa.me/${businessConfig.whatsapp.number}?text=${encodeURIComponent(message)}`;
   };
@@ -482,7 +482,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             </form>
           </div>
 
-          {/* Right 5 Cols: Service Area & Map Card (c50f80e visual card with Khupkheda 20 km info) */}
+          {/* Right 5 Cols: Service Area & Map Card (c50f80e visual card with Kupkheda 20 km info) */}
           <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-agri-200 shadow-card flex flex-col justify-between h-full">
             <div>
               <div className="flex items-center gap-2.5 mb-4">

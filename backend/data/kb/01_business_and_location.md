@@ -4,9 +4,9 @@
 - **Business Name (Marathi):** देवरे ट्रॅक्टर व कृषी सेवा
 - **Business Name (English):** Deore Tractor & Agricultural Services
 - **Owner:** Bharat Yashwant Deore (भारत यशवंत देवरे)
-- **Location (Marathi):** खुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र.
-- **Location (English):** Khupkheda, Baglan, Nashik, Maharashtra, India.
-- **Service Area:** Khupkheda and surrounding areas in Baglan taluka (farmers can call to confirm availability for their village).
+- **Location (Marathi):** कुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र.
+- **Location (English):** Kupkheda, Baglan, Nashik, Maharashtra, India.
+- **Service Area:** Available within a 20 km radius of Kupkheda village (separate 20–30 km rate applies only to Agricultural Trolley transport; contact owner above 30 km).
 
 ## Contact & Operating Hours (Owner Verification Pending Before Public Launch)
 - **Phone / WhatsApp:** +91 9850607813

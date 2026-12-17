@@ -47,7 +47,7 @@ def test_admin_auth_inquiry_workflow_and_csv(tmp_path: Path) -> None:
             json={
                 "customer_name": "Sunil Ahire",
                 "phone": "9822011223",
-                "village": "Khupkheda",
+                "village": "Kupkheda",
                 "service_id": "ploughing-nangarani",
                 "area_or_duration": "4 Acres",
                 "language": "en",
@@ -83,7 +83,7 @@ def test_admin_auth_inquiry_workflow_and_csv(tmp_path: Path) -> None:
         assert ov["pending_followups"] == 1  # only consented inquiry created NotificationLog
 
         # Search filter
-        r_search = client.get("/api/admin/inquiries?q=Khupkheda", headers=headers)
+        r_search = client.get("/api/admin/inquiries?q=Kupkheda", headers=headers)
         assert len(r_search.json()["inquiries"]) == 1
         inq_id = r_search.json()["inquiries"][0]["id"]
 
