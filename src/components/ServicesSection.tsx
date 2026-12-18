@@ -13,9 +13,13 @@ import {
   ChevronUp,
   ArrowRight,
   Send,
+  Play,
   PlayCircle,
   X,
   ExternalLink,
+  Loader2,
+  AlertCircle,
+  RotateCcw,
 } from 'lucide-react';
 
 interface ServicesSectionProps {
@@ -28,6 +32,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [activeVideoService, setActiveVideoService] = useState<ServiceItem | null>(null);
+  const [videoStatus, setVideoStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+  const [videoOverlayVisible, setVideoOverlayVisible] = useState(false);
+  const [videoRetryNonce, setVideoRetryNonce] = useState(0);
+
+  const openVideoModal = (service: ServiceItem) => {
+    setVideoStatus('loading');
+    setVideoOverlayVisible(true);
+    setVideoRetryNonce((n) => n + 1);
+    setActiveVideoService(service);
+  };
 
   useEffect(() => {
     if (!activeVideoService) return;
@@ -37,6 +51,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeVideoService]);
+
+  useEffect(() => {
+    if (!activeVideoService || videoStatus !== 'loading') return;
+    // Hide our spinner overlay after 3s so Drive's internal buffering UI/player is never obscured
+    const timer = window.setTimeout(() => {
+      setVideoOverlayVisible(false);
+    }, 3_000);
+    return () => window.clearTimeout(timer);
+  }, [activeVideoService, videoStatus, videoRetryNonce]);
 
   const toggleExpand = (id: string) => {
     setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -125,8 +148,22 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
 
                   <div className="absolute inset-0 bg-gradient-to-t from-agri-950/85 via-transparent to-transparent" />
 
+                  {/* Center Play Trigger Overlay when a demo video is available */}
+                  {service.demoVideoPreviewUrl && (
+                    <button
+                      type="button"
+                      onClick={() => openVideoModal(service)}
+                      aria-label={`${t.services.watchDemoVideo}: ${service.name[language]}`}
+                      className="absolute inset-0 z-10 flex items-center justify-center group/play focus:outline-none focus-visible:ring-2 focus-visible:ring-amberGold-400"
+                    >
+                      <span className="w-12 h-12 rounded-full bg-agri-950/75 group-hover/play:bg-amberGold-500 text-white group-hover/play:text-agri-950 flex items-center justify-center shadow-lg border border-white/40 backdrop-blur-sm transition-all group-hover/play:scale-110">
+                        <Play className="w-5 h-5 fill-current ml-0.5" />
+                      </span>
+                    </button>
+                  )}
+
                   {/* Badges on image */}
-                  <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+                  <div className="absolute top-3 left-3 z-20 flex flex-wrap gap-2">
                     {service.popular && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amberGold-500 text-agri-950 text-xs font-bold shadow-md">
                         <Sparkles className="w-3 h-3" />
@@ -136,7 +173,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
                     {service.demoVideoPreviewUrl && (
                       <button
                         type="button"
-                        onClick={() => setActiveVideoService(service)}
+                        onClick={() => openVideoModal(service)}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/95 hover:bg-amberGold-100 text-agri-950 text-xs font-bold shadow-md transition-colors"
                       >
                         <PlayCircle className="w-3.5 h-3.5 text-emerald-700" />
@@ -202,7 +239,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
                     {service.demoVideoPreviewUrl && (
                       <button
                         type="button"
-                        onClick={() => setActiveVideoService(service)}
+                        onClick={() => openVideoModal(service)}
                         className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amberGold-100 hover:bg-amberGold-200 text-agri-950 text-xs sm:text-sm font-bold border border-amberGold-300 transition-colors tap-target"
                       >
                         <PlayCircle className="w-4 h-4 text-agri-800" />
@@ -260,17 +297,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
         </div>
       </div>
 
-      {/* On-demand Client Demo Video Modal (no autoplay, lazy-loaded only on click) */}
+      {/* On-demand Embedded Google Drive Video Player Modal (no autoplay, lazy-loaded only on click) */}
       {activeVideoService && activeVideoService.demoVideoPreviewUrl && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={t.services.videoModalTitle}
-          className="fixed inset-0 z-50 bg-agri-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-agri-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
           onClick={() => setActiveVideoService(null)}
         >
           <div
-            className="w-full max-w-3xl bg-white rounded-2xl overflow-hidden shadow-2xl border border-agri-300 animate-fadeIn"
+            className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-agri-300 animate-fadeIn"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 sm:px-5 py-3.5 bg-agri-900 text-white flex items-center justify-between gap-3">
@@ -290,36 +327,97 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
               </button>
             </div>
 
-            <div className="aspect-video bg-agri-950 w-full">
-              <iframe
-                src={activeVideoService.demoVideoPreviewUrl}
-                title={t.services.videoModalTitle}
-                allow="fullscreen"
-                loading="lazy"
-                className="w-full h-full border-0"
-              />
+            <div className="relative aspect-video bg-agri-950 w-full overflow-hidden">
+              {videoStatus !== 'error' && (
+                <iframe
+                  key={`${activeVideoService.id}-${videoRetryNonce}`}
+                  src={activeVideoService.demoVideoPreviewUrl}
+                  title={`${activeVideoService.name[language]} — ${t.services.videoModalTitle}`}
+                  allow="fullscreen; picture-in-picture"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  onLoad={() => {
+                    setVideoStatus('loaded');
+                    setVideoOverlayVisible(false);
+                  }}
+                  onError={() => {
+                    setVideoOverlayVisible(false);
+                    setVideoStatus('error');
+                  }}
+                  className="w-full h-full border-0"
+                />
+              )}
+
+              {videoStatus === 'loading' && videoOverlayVisible && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="absolute inset-0 bg-agri-950/90 flex flex-col items-center justify-center gap-2.5 px-4 text-center text-white pointer-events-none"
+                >
+                  <Loader2 className="w-8 h-8 text-amberGold-400 animate-spin" />
+                  <p className="text-xs sm:text-sm font-semibold">{t.services.videoLoadingText}</p>
+                </div>
+              )}
+
+              {videoStatus === 'error' && (
+                <div
+                  role="alert"
+                  className="absolute inset-0 bg-agri-950 flex flex-col items-center justify-center gap-3 px-5 py-4 text-center text-white"
+                >
+                  <AlertCircle className="w-8 h-8 text-amberGold-400 shrink-0" />
+                  <div className="space-y-1 max-w-md">
+                    <p className="text-sm sm:text-base font-bold">{t.services.videoErrorTitle}</p>
+                    <p className="text-xs text-agri-200 leading-relaxed">{t.services.videoErrorDesc}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVideoStatus('loading');
+                        setVideoOverlayVisible(true);
+                        setVideoRetryNonce((n) => n + 1);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amberGold-500 hover:bg-amberGold-400 text-agri-950 text-xs font-bold shadow-sm"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>{t.services.videoRetryBtn}</span>
+                    </button>
+                    {activeVideoService.demoVideoUrl && (
+                      <a
+                        href={activeVideoService.demoVideoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/25"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 text-amberGold-300" />
+                        <span>{t.services.openVideoFallback}</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="px-4 sm:px-5 py-3 bg-cream-50 border-t border-agri-200 flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-agri-700 font-medium">
-                {businessConfig.businessName[language]}
+                {businessConfig.businessName[language]} • {t.services.videoModalHint}
               </span>
-              <div className="flex items-center gap-2.5">
-                {activeVideoService.demoVideoUrl && (
-                  <a
-                    href={activeVideoService.demoVideoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-agri-800 hover:bg-agri-900 text-white text-xs font-bold"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 text-amberGold-300" />
-                    <span>{t.services.openVideoExternal}</span>
-                  </a>
-                )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVideoStatus('loading');
+                    setVideoOverlayVisible(true);
+                    setVideoRetryNonce((n) => n + 1);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-agri-100 text-agri-900 text-xs font-semibold border border-agri-300"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{t.services.videoRetryBtn}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveVideoService(null)}
-                  className="px-3.5 py-2 rounded-lg bg-white hover:bg-agri-100 text-agri-900 text-xs font-bold border border-agri-300"
+                  className="px-4 py-2 rounded-lg bg-agri-800 hover:bg-agri-900 text-white text-xs font-bold"
                 >
                   {t.services.closeVideoModal}
                 </button>
