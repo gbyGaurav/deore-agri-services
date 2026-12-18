@@ -252,9 +252,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               <AlertCircle className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-base sm:text-lg font-bold text-amber-950 mb-1.5">
+              <h3 className="text-base sm:text-lg font-bold text-amber-950 mb-1.5">
                 {t.pricing.negotiableBadge}
-              </h4>
+              </h3>
               <p className="text-sm sm:text-base text-amber-900 leading-relaxed font-medium">
                 {t.pricing.negotiableNote}
               </p>

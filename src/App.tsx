@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { LanguageProvider } from './context/LanguageContext';
+import { useLanguage } from './context/useLanguage';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ServicesSection } from './components/ServicesSection';
@@ -18,6 +19,7 @@ function isAdminPath(): boolean {
 }
 
 export function AppContent() {
+  const { language } = useLanguage();
   const [adminView, setAdminView] = useState<boolean>(isAdminPath);
   const [selectedService, setSelectedService] = useState<ServiceId>('rotavator');
   const [inquiryIntent, setInquiryIntent] = useState<
@@ -25,6 +27,17 @@ export function AppContent() {
     | { mode: 'contract'; nonce: number }
     | null
   >(null);
+
+  useEffect(() => {
+    document.documentElement.lang = adminView ? 'en' : language;
+    const robotsMeta = document.querySelector('meta[name="robots"]');
+    if (robotsMeta) {
+      robotsMeta.setAttribute('content', adminView ? 'noindex, nofollow' : 'index, follow');
+    }
+    document.title = adminView
+      ? 'Owner Admin Portal | Deore Tractor & Agricultural Services'
+      : 'देवरे ट्रॅक्टर व कृषी सेवा | Deore Tractor & Agricultural Services (Kupkheda, Baglan)';
+  }, [adminView, language]);
 
   useEffect(() => {
     const syncRoute = () => setAdminView(isAdminPath());

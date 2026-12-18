@@ -46,9 +46,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
           </div>
 
           <div className="lg:col-span-3">
-            <h4 className="text-sm font-bold text-amberGold-300 uppercase tracking-wider mb-4">
+            <h2 className="text-sm font-bold text-amberGold-300 uppercase tracking-wider mb-4">
               {t.footer.servicesTitle}
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs sm:text-sm text-agri-200">
               {agriculturalServices.map((svc) => (
                 <li key={svc.id}>
@@ -62,9 +62,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
           </div>
 
           <div className="lg:col-span-2">
-            <h4 className="text-sm font-bold text-amberGold-300 uppercase tracking-wider mb-4">
+            <h2 className="text-sm font-bold text-amberGold-300 uppercase tracking-wider mb-4">
               {t.footer.quickLinks}
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs sm:text-sm text-agri-200">
               <li><a href="#home" className="hover:text-amberGold-300 transition-colors">{t.nav.home}</a></li>
               <li><a href="#services" className="hover:text-amberGold-300 transition-colors">{t.nav.services}</a></li>
@@ -76,9 +76,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
           </div>
 
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-sm font-bold text-amberGold-300 uppercase tracking-wider mb-4">
+            <h2 className="text-sm font-bold text-amberGold-300 uppercase tracking-wider mb-4">
               {t.footer.contactInfo}
-            </h4>
+            </h2>
 
             <div className="space-y-2 text-xs sm:text-sm text-agri-200">
               <a href={businessConfig.phone.telLink} className="flex items-center gap-2.5 hover:text-white transition-colors">

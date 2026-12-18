@@ -95,10 +95,52 @@ test('confirmed 7 pricing rates, negotiable notice, trolley rules, and contract 
   assert.ok(pricingSection.includes('onRequestContract'));
 });
 
-test('SEO files have no yourdomain.com placeholder', () => {
+test('SEO metadata, robots.txt, sitemap.xml, and Schema.org LocalBusiness JSON-LD are valid and complete', () => {
   const robots = fs.readFileSync(path.join(root, 'public/robots.txt'), 'utf8');
   const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const distIndex = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
+
   assert.doesNotMatch(robots + sitemap, /yourdomain\.com/);
+  assert.match(robots, /Disallow:\s*\/admin/);
+  assert.match(robots, /Disallow:\s*\/api\//);
+  assert.doesNotMatch(sitemap, /\/admin|\/api|#/);
+  assert.match(sitemap, /<loc>\/<\/loc>/);
+
+  assert.ok(fs.existsSync(path.join(root, 'public/og-preview.jpg')));
+  assert.ok(fs.existsSync(path.join(root, 'dist/og-preview.jpg')));
+  assert.match(indexHtml, /<meta\s+name="robots"\s+content="index, follow"\s*\/>/);
+  assert.match(indexHtml, /<meta\s+property="og:image"\s+content="\/og-preview\.jpg"\s*\/>/);
+  assert.match(indexHtml, /<meta\s+name="twitter:card"\s+content="summary_large_image"\s*\/>/);
+  assert.match(indexHtml, /<noscript>/);
+  assert.doesNotMatch(distIndex, /__SITE_URL__|CANONICAL_PLACEHOLDER/);
+
+  const ldMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'index.html must include JSON-LD structured data');
+  const ld = JSON.parse(ldMatch[1]);
+  assert.equal(ld['@context'], 'https://schema.org');
+  assert.equal(ld['@type'], 'LocalBusiness');
+  assert.equal(ld.name, 'Deore Tractor & Agricultural Services');
+  assert.ok(ld.alternateName.includes('देवरे ट्रॅक्टर व कृषी सेवा'));
+  assert.ok(ld.alternateName.includes('Deore Tractor and Krushi Seva'));
+  assert.equal(ld.founder?.name, 'Bharat Yashwant Deore');
+  assert.match(ld.areaServed?.name || '', /Within 20 km radius of Kupkheda/i);
+  assert.equal(ld.hasOfferCatalog?.itemListElement?.length, 6);
+
+  // Strict privacy & no-invention guardrails
+  for (const forbiddenKey of [
+    'streetAddress',
+    'postalCode',
+    'geo',
+    'latitude',
+    'longitude',
+    'openingHours',
+    'openingHoursSpecification',
+    'aggregateRating',
+    'review',
+  ]) {
+    assert.equal(forbiddenKey in ld, false, `Structured data must not contain ${forbiddenKey}`);
+  }
 });
 
 test('local agricultural images exist in public and dist without unstable external URLs or video autoplay', () => {

@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
-# Update Sitemap URL with your confirmed production domain before publishing:
+# Sitemap is auto-populated in production builds when VITE_SITE_URL is configured.
+# Example:
 # Sitemap: https://your-confirmed-domain/sitemap.xml

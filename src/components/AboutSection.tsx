@@ -43,9 +43,9 @@ export const AboutSection: React.FC = () => {
                     <Tractor className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-agri-950">
+                    <p className="font-bold text-sm text-agri-950">
                       {businessConfig.businessName[language]}
-                    </h4>
+                    </p>
                     <p className="text-xs text-agri-700 font-medium">
                       {t.about.ownerTitle}
                     </p>

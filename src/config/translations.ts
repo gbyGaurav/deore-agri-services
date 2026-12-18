@@ -14,10 +14,10 @@ export const translations = {
     },
     hero: {
       badge: 'कुपखेडा • बागलाण तालुका • नाशिक जिल्हा',
-      taglineBadge: 'कुपखेडा व बागलाण परिसरातील विश्वासू कृषी सेवा',
+      taglineBadge: 'कुपखेडा ट्रॅक्टर सेवा • बागलाण, नाशिक परिसरातील विश्वासू कृषी सेवा',
       heading: 'शेतीच्या प्रत्येक कामासाठी, विश्वासाचं एकच ठिकाण!',
       subheading:
-        'भारत यशवंत देवरे यांची देवरे ट्रॅक्टर व कृषी सेवा — रोटर, टिलर, बेड पाडणे, वखर, नांगर व कृषी ट्रॉली सेवांसाठी थेट संपर्क साधा.',
+        'देवरे ट्रॅक्टर व कृषी सेवा (भारत यशवंत देवरे) — कुपखेडा व बागलाण परिसरात रोटर, टिलर, बेड पाडणे, वखर, नांगर व कृषी ट्रॉली सेवांसाठी थेट संपर्क साधा.',
       ctaServices: 'आमच्या सेवा पहा',
       ctaWhatsapp: 'WhatsApp वर संपर्क करा',
       ctaCall: 'थेट फोन करा',
@@ -255,10 +255,10 @@ export const translations = {
     },
     hero: {
       badge: 'Kupkheda • Baglan Taluka • Nashik District',
-      taglineBadge: 'Trusted Local Tractor & Farm Services',
+      taglineBadge: 'Tractor Services in Kupkheda • Agricultural Services in Baglan',
       heading: 'Reliable Tractor & Agricultural Services for Your Farm',
       subheading:
-        'Deore Tractor & Agricultural Services by Bharat Yashwant Deore — Rotavator, Tiller, Bed Shaping, Vakhar, Ploughing, and Agricultural Trolley services.',
+        'Deore Tractor & Agricultural Services (Deore Tractor and Krushi Seva) by Bharat Yashwant Deore — Rotavator services near Kupkheda, Tiller, Bed Shaping, Vakhar, Ploughing, and Agricultural Trolley services.',
       ctaServices: 'Explore Services',
       ctaWhatsapp: 'Contact on WhatsApp',
       ctaCall: 'Call Directly',
@@ -286,7 +286,7 @@ export const translations = {
     services: {
       badge: 'Our Services',
       heading: 'Tractor & Agricultural Services',
-      subheading: 'Six core farm operations — contact us directly for availability and a custom quotation.',
+      subheading: 'Dependable tractor and agricultural services in Baglan & within 20 km of Kupkheda — contact directly for availability.',
       catAll: 'All Services',
       catFieldPrep: 'Field Prep & Beds',
       catCultivation: 'Ploughing, Vakhar & Tiller',
