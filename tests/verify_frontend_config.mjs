@@ -119,7 +119,8 @@ test('local agricultural images exist in public and dist without unstable extern
     'images/services/tiller-cultivator.webp',
     'images/services/bed-shaping.webp',
     'images/services/vakhar-disc-harrow.webp',
-    'images/services/ploughing-nangarani.webp',
+    'images/services/nagar-client.webp',
+    'images/services/trolley-client.webp',
   ]) {
     assert.ok(fs.existsSync(path.join(root, 'public', rel)), `Missing public asset: ${rel}`);
     assert.ok(fs.existsSync(path.join(root, 'dist', rel)), `Missing dist asset: ${rel}`);

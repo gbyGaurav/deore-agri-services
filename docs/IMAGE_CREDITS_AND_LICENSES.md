@@ -1,6 +1,6 @@
 # Image Credits, Licenses & Optimization Log
 
-All visual assets used on the **Deore Tractor & Agricultural Services** website are stored locally inside `public/images/` (converted to WebP using FFmpeg `libwebp` so the site does not depend on external image hotlinks).
+All visual assets used on the **Deore Tractor & Agricultural Services** website are stored locally inside `public/images/` (converted to WebP using FFmpeg `libwebp` so the site does not depend on unstable external image URLs).
 
 ---
 
@@ -8,9 +8,9 @@ All visual assets used on the **Deore Tractor & Agricultural Services** website 
 
 | Asset / Service | Local File | Source / Owner | Access & Notes | Optimization |
 |---|---|---|---|---|
-| **Rotavator Demonstration Video & Thumbnail** | `/images/services/rotavator-demo.webp` | Client's Google Drive demo video: `https://drive.google.com/file/d/1R_eJGXrrZgPooK4XpxRfnNFixebEmdU7/view?usp=sharing` | Verified publicly accessible (`HTTP 200`, `X-Frame-Options: None`, no sign-in required). Embedded only on-demand in modal (no autoplay) with external Google Drive fallback link. | Thumbnail `228,601` bytes (`.jpg`) → `84,086` bytes (`.webp`, `63.2%` saved). |
-| **Nagar (`Nagar.webp`)** | Pending (`Nagar.webp` not yet present at `E:\Farming website\Nagar.webp`) | Client-supplied file path pending copy | Currently using verified Maharashtra hydraulic Nagar plough photograph below until client places `Nagar.webp`. | — |
-| **Agricultural Trolley (`Trolley.webp`)** | Pending (`Trolley.webp` not yet present at `E:\Farming website\Trolley.webp`) | Client-supplied file path pending copy | Retaining existing `<AgriVisual serviceId="tractor-trolley" />` agricultural SVG illustration until client places `Trolley.webp`. | — |
+| **Rotavator Demonstration Video & Thumbnail** | `/images/services/rotavator-demo.webp` | Client's Google Drive demo video: `https://drive.google.com/file/d/1R_eJGXrrZgPooK4XpxRfnNFixebEmdU7/view?usp=sharing` | Verified publicly accessible (`HTTP 200`, `X-Frame-Options: None`, no sign-in required). Embedded only on-demand in modal (no autoplay) with external Google Drive fallback link. | `228,601` bytes (`.jpg`) → `84,086` bytes (`.webp`, `63.2%` saved) |
+| **Nagar Implement (`Nagar.jpeg`)** | `/images/services/nagar-client.webp` | Client-supplied photograph (`Nagar.jpeg` in workspace) | Actual 3-bottom Nagar implement photo; framed at `object-[50%_72%]`. | `1,484,221` bytes (`.jpeg`) → `287,694` bytes (`.webp`, `80.6%` saved) |
+| **Agricultural Trolley (`Trolley.jpeg`)** | `/images/services/trolley-client.webp` | Client-supplied photograph (`Trolley.jpeg` in workspace) | Actual agricultural trolley photo (`देवरे बंधु (कुपखेडा)`); framed at `object-[50%_58%]`. | `949,370` bytes (`.jpeg`) → `106,302` bytes (`.webp`, `88.8%` saved) |
 
 ---
 
@@ -25,4 +25,3 @@ All downloaded locally and converted to WebP under `public/images/`:
 | **Tiller / Cultivator Service** | `/images/services/tiller-cultivator.webp` | [`File:Tractor and cultivator at Gabellí Petit, Campanet, Mallorca.jpg`](https://commons.wikimedia.org/wiki/File:Tractor_and_cultivator_at_Gabell%C3%AD_Petit,_Campanet,_Mallorca.jpg) | Steffen Mokosch | CC0 1.0 Public Domain (`http://creativecommons.org/publicdomain/zero/1.0/deed.en`) | `275,295` → `175,644` bytes (`36.2%` saved) |
 | **Bed Shaping Service** | `/images/services/bed-shaping.webp` | [`File:Ridging potato rows on Denton Fen - geograph.org.uk - 1360786.jpg`](https://commons.wikimedia.org/wiki/File:Ridging_potato_rows_on_Denton_Fen_-_geograph.org.uk_-_1360786.jpg) | Michael Trolove | CC BY-SA 2.0 (`https://creativecommons.org/licenses/by-sa/2.0`) | `115,109` → `85,458` bytes (`25.8%` saved) |
 | **Vakhar / Disc Harrow Service** | `/images/services/vakhar-disc-harrow.webp` | [`File:Tractor with disc harrow - geograph.org.uk - 4666929.jpg`](https://commons.wikimedia.org/wiki/File:Tractor_with_disc_harrow_-_geograph.org.uk_-_4666929.jpg) | David P Howard | CC BY-SA 2.0 (`https://creativecommons.org/licenses/by-sa/2.0`) | `353,734` → `244,040` bytes (`31.0%` saved) |
-| **Nagar / Nangarni Ploughing Service** | `/images/services/ploughing-nangarani.webp` | [`File:Tractor ploughing field 2.jpg`](https://commons.wikimedia.org/wiki/File:Tractor_ploughing_field_2.jpg) (Chinawal, Maharashtra, India) | `abhiriksh` | CC BY-SA 3.0 (`https://creativecommons.org/licenses/by-sa/3.0`) | `343,831` → `234,654` bytes (`31.8%` saved) |

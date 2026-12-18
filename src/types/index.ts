@@ -41,6 +41,8 @@ export interface ServiceItem {
     mr: string;
     en: string;
   };
+  /** Optional Tailwind object-position utility to keep machinery centered in card crops. */
+  imagePosition?: string;
   /** Optional local photograph override path. */
   optionalImageUrl?: string;
   /** Optional client demonstration video URL and iframe preview URL (no autoplay). */

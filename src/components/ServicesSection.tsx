@@ -117,7 +117,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
                       alt={service.imageAlt[language]}
                       loading="lazy"
                       onError={() => setFailedImages((prev) => ({ ...prev, [service.id]: true }))}
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 filter brightness-95"
+                      className={`w-full h-full object-cover ${service.imagePosition || 'object-center'} group-hover:scale-105 transition-transform duration-500 filter brightness-95`}
                     />
                   ) : (
                     <AgriVisual serviceId={service.id} alt={service.imageAlt[language]} />
