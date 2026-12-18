@@ -1,11 +1,10 @@
 """Independent configuration for Deore Tractor & Agricultural Services backend."""
 
-import secrets
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -33,12 +32,11 @@ class Settings(BaseSettings):
     operating_hours_en: str = "6:00 AM to 9:00 PM (Monday to Sunday)"
     operating_hours_mr: str = "सकाळी ६:०० ते रात्री ९:०० (सोमवार ते रविवार)"
 
-    # Admin auth (ADMIN_PASSWORD is required)
-    admin_username: str = "admin"
-    admin_password: str = Field(..., description="Required admin password; refuses to start if unset.")
-    admin_session_secret: str = Field(default="")
-    admin_token_ttl_seconds: int = Field(default=8 * 3600, ge=300)
+    # CORS & Reverse Proxy Security
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    trust_proxy_headers: bool = False
+    trusted_proxy_hops: int = Field(default=1, ge=1, le=5)
+    trusted_client_ip_header: Literal["", "cf-connecting-ip", "true-client-ip"] = ""
 
     # Storage: SQLite locally; Neon PostgreSQL URL in production
     database_url: str = "sqlite:///./data/deore_tractor.db"
@@ -66,28 +64,12 @@ class Settings(BaseSettings):
 
     # Rate Limits & Guardrails
     rate_limit_per_minute: int = Field(default=20, ge=1)
-    admin_login_limit_per_5min: int = Field(default=10, ge=1)
     daily_ai_request_cap: int = Field(default=150, ge=1)
     max_message_length: int = Field(default=800, ge=50, le=3000)
     log_level: str = "INFO"
 
-    @field_validator("admin_password")
-    @classmethod
-    def check_admin_password(cls, value: str) -> str:
-        if not value or not value.strip():
-            raise ValueError("ADMIN_PASSWORD must be configured and non-empty.")
-        return value
-
     @model_validator(mode="after")
-    def ensure_session_secret(self) -> "Settings":
-        secret = (self.admin_session_secret or "").strip()
-        if not secret:
-            if self.environment == "production":
-                raise ValueError(
-                    "ADMIN_SESSION_SECRET must be explicitly configured when ENVIRONMENT=production."
-                )
-            secret = secrets.token_hex(32)
-        self.admin_session_secret = secret
+    def enforce_production_defaults(self) -> "Settings":
         if self.environment == "production":
             self.debug = False
         return self

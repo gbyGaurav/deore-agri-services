@@ -43,7 +43,6 @@ Built by Kaaryen as its first client project.
 - **Categorized Service Catalog & Video Preview:** Filterable service cards (`Field Prep`, `Cultivation`, `Transport`), expandable details, and an on-demand modal player for the client's Rotavator field video.
 - **Direct Call & WhatsApp Inquiry Workflow:** Clicking any service or contract pricing option scrolls to the contact form and prefills the inquiry. Submitting opens WhatsApp with a formatted summary and saves the inquiry to the backend database when running.
 - **Bilingual Inquiry Assistant:** Supports Marathi, English, and Hinglish questions using verified business data (`AI_ASSISTANT_ENABLED=false` offline fallback by default, with optional Gemini API configuration).
-- **Owner Admin Dashboard (`/admin`):** Password-protected portal for reviewing inquiries, searching and filtering leads, updating statuses, viewing customer history, logging manual WhatsApp follow-ups, and exporting records as CSV.
 - **Technical SEO:** Bilingual metadata, `robots.txt`, single-URL `sitemap.xml`, configurable production `VITE_SITE_URL` canonical tags, and Schema.org `LocalBusiness` JSON-LD.
 
 ---
@@ -105,9 +104,8 @@ npm run dev
 Leave `VITE_API_BASE_URL` empty in `.env.local` for local work—`vite.config.ts` proxies `/api` requests to `http://127.0.0.1:8000`.
 
 - Website: `http://localhost:5173/`
-- Owner Admin Portal: `http://localhost:5173/admin`
 
-### 2. Start the Backend (Required for Saving Inquiries & `/admin`)
+### 2. Start the Backend (Required for Persisting Inquiries & Assistant API)
 
 ```powershell
 cd backend
@@ -116,7 +114,7 @@ python -m venv .venv
 copy .env.example .env
 ```
 
-Set local values for `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` inside `backend/.env`, then start the API server from `backend/`:
+Review `backend/.env` (uses local SQLite by default), then start the API server from `backend/`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
@@ -151,7 +149,7 @@ For production deployment steps on zero-cost tiers (Cloudflare Pages, Render Fre
 ├── docs/                   # Deployment handover guide and image license records
 ├── public/                 # Static assets, optimized WebP images, robots.txt, and sitemap.xml
 ├── src/
-│   ├── components/         # Page sections, Inquiry Assistant widget, and Admin Dashboard UI
+│   ├── components/         # Page sections and Bilingual Inquiry Assistant widget
 │   ├── config/             # Services, pricing bands, business info, translations, and API client
 │   └── context/            # Marathi/English language state
 └── tests/                  # Frontend SEO and configuration tests

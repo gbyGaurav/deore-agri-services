@@ -40,7 +40,6 @@ Free plans should not be relied on for automated point-in-time recovery. Perform
    set DATABASE_URL=postgresql://USER:PASSWORD@HOST.neon.tech/neondb?sslmode=require
    .\.venv\Scripts\python.exe scripts/db_backup.py export --file ..\backups\deore_prod_YYYYMMDD.json
    ```
-   Also download CSV exports regularly from the `/admin` dashboard (`Export CSV` button).
 
 2. **Full PostgreSQL Logical Dump (if PostgreSQL client tools are installed):**
    ```bash
@@ -56,7 +55,7 @@ Free plans should not be relied on for automated point-in-time recovery. Perform
 
 4. **Backup Verification Schedule:**
    - Export after customer-heavy weeks or every Sunday.
-   - Test restore once a month against a temporary local SQLite test file (`sqlite:///./data/restore_verify.db`) or temporary Neon branch, verify row counts in `/admin`, and delete the temporary verification DB afterwards.
+   - Test restore once a month against a temporary local SQLite test file (`sqlite:///./data/restore_verify.db`) or temporary Neon branch, verify row counts in PostgreSQL/SQLite, and delete the temporary verification DB afterwards.
 
 ---
 
@@ -68,15 +67,15 @@ Free plans should not be relied on for automated point-in-time recovery. Perform
    - **Runtime:** Docker (`rootDir: backend`)
    - **Health Check Path:** `/api/health`
 3. Configure these **Render Environment Variables** (never put them in Git):
-   - `ENVIRONMENT=production` (disables `/docs`, `/redoc`, `/openapi.json`, forces `DEBUG=false`, enforces explicit `ADMIN_SESSION_SECRET`)
+   - `ENVIRONMENT=production` (disables `/docs`, `/redoc`, `/openapi.json`, and forces `DEBUG=false`)
    - `DATABASE_URL=<your Neon PostgreSQL ?sslmode=require URL>`
-   - `ADMIN_USERNAME=admin`
-   - `ADMIN_PASSWORD=<strong unique password chosen with owner>`
-   - `ADMIN_SESSION_SECRET=<64-char random hex string>`
    - `ALLOWED_ORIGINS=https://<your-pages-project>.pages.dev`
    - `WHATSAPP_PROVIDER=manual`
    - `AI_ASSISTANT_ENABLED=false`
-4. **Cold Start Behavior:** Render Free spins down after 15 minutes of inactivity. The first request after sleep takes ~50–60 seconds; the frontend displays a calm wake-up notice (`wakingServerNote`) after 3.5 seconds if submission is waiting on wake-up. Do **not** configure uptime bots to artificially keep the service awake.
+   - `TRUST_PROXY_HEADERS=false`
+   - `TRUSTED_PROXY_HOPS=1`
+   - `TRUSTED_CLIENT_IP_HEADER=` *(empty)*
+4. **Cold Start Behavior:** Render Free spins down after 15 minutes of inactivity. The first request after sleep takes ~50–60 seconds; the inquiry form shows a pending wake-up status (`savingPendingTitle` / `savingWakingHint`), waits with a 35s timeout and 1 automatic retry using an idempotent `client_request_id`, and never claims saved unless confirmed by the server. Do **not** configure uptime bots to artificially keep the service awake.
 
 ---
 
@@ -89,45 +88,41 @@ Free plans should not be relied on for automated point-in-time recovery. Perform
 2. In **Cloudflare Dashboard -> Workers & Pages -> Create -> Pages -> Connect to Git** (or upload `dist/` via Wrangler if preferred later):
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-   - **Production Environment Variable:**
-     - `VITE_API_BASE_URL=https://<your-render-service>.onrender.com`
-3. **SPA Routing:** Ensure **no `404.html`** exists in `public/` or `dist/`. Cloudflare Pages automatically serves `/index.html` for `/admin` and client routes when `404.html` is absent.
-4. After Pages assigns `https://<your-project>.pages.dev`, update `ALLOWED_ORIGINS` on Render to match that exact HTTPS origin (and update `public/robots.txt` / `public/sitemap.xml` when final URL is confirmed).
+   - **Production Environment Variables:**
+     - `NODE_VERSION=22.12.0` (matches `.node-version` and Vite 8 engine requirement)
+     - `VITE_API_BASE_URL=<your deployed Render HTTPS URL>`
+     - `VITE_SITE_URL=<your assigned Cloudflare Pages HTTPS URL>` (set once Pages URL is assigned, then re-trigger build for canonical/sitemap/robots metadata)
+3. **SPA Routing:** Ensure **no `404.html`** exists in `public/` or `dist/`. Cloudflare Pages serves `/index.html` cleanly for client routes when `404.html` is absent.
+4. After Pages assigns `https://<your-project>.pages.dev`, update `ALLOWED_ORIGINS` on Render to match that exact HTTPS origin and set `VITE_SITE_URL` in Cloudflare Pages before triggering the SEO rebuild.
 
 ---
 
 ## 5. Security Checklist & Known Concerns
 
 ### Verified Security Controls
-- Salted PBKDF2-HMAC-SHA256 admin password hashing (`ADMIN_PASSWORD` required, no hardcoded production fallback).
-- HMAC-SHA256 signed bearer tokens with TTL expiry (`8 hours`) and database-backed token revocation (`revoked_tokens` table) persisting across Render restarts.
-- All `/api/admin/*` routes, including `/api/admin/inquiries/csv` and `/api/admin/customers/{phone}`, require valid admin authentication.
-- `ENVIRONMENT=production` blocks startup if `ADMIN_SESSION_SECRET` is empty, disables `debug`, and hides `/docs`, `/redoc`, and `/openapi.json`.
-- Rate limiting on public inquiries/chat and admin login attempts; honeypot spam field + duplicate guard on inquiries.
-- Restricted `ALLOWED_ORIGINS` CORS policy.
+- `ENVIRONMENT=production` forces `debug=False` and disables `/docs`, `/redoc`, and `/openapi.json`.
+- Customer records and service inquiries remain private inside PostgreSQL: there are no public listing, search, export, or modification endpoints.
+- Rate limiting on public inquiries and assistant chat (`20/min`); honeypot spam field, URL/XSS message filter, Indian mobile validation, and `client_request_id` + 5-minute duplicate guard on inquiries.
+- Restricted `ALLOWED_ORIGINS` CORS policy (`GET`, `POST`, `OPTIONS`).
+- `TRUST_PROXY_HEADERS=false` and `TRUSTED_CLIENT_IP_HEADER=""` prevent forged header spoofing unless verified later on live Render.
 - No secrets stored in `VITE_*` variables or committed to `.env.example`.
 
 ### Remaining Concerns & Operational Realities
-- **In-memory rate limiting:** Login and public rate limiters reset when a Render Free instance restarts.
-- **Unverified Owner Business Details:** Phone/WhatsApp (`+91 9850607813`) and operating hours (`6:00 AM to 9:00 PM`) must be confirmed with **Bharat Yashwant Deore** before accepting live public inquiries.
+- **In-memory rate limiting:** Public rate limiters reset when a Render Free instance restarts.
+- **Confirmed Owner Contact Details:** Phone/WhatsApp (`+91 9850607813`) and operating hours (`6:00 AM to 9:00 PM`) have been confirmed with **Bharat Yashwant Deore**.
 - **Free-Tier Availability:** Render cold starts (~50–60s) and Neon auto-suspend (~1–2s wake) mean this setup is designed for low traffic (~2 concurrent customers) and does not provide a 24/7 SLA.
 - **Live Cloud Integration Pending:** Production Neon PostgreSQL + Render + Cloudflare Pages live end-to-end checks can only be executed once the free accounts are connected and deployed with owner approval.
 
 ---
 
-## 6. Owner Handover & Daily Operations Guide
+## 6. Owner Handover & Operations Guide
 
 1. **Public Website URL:** Cloudflare Pages URL (`https://<assigned-project>.pages.dev` once deployed).
-2. **Admin Dashboard URL:** `<Website URL>/admin`
-3. **How to Log In:** Visit `/admin`, enter `ADMIN_USERNAME` (default `admin`) and `ADMIN_PASSWORD`. Click **Logout** when finished on shared devices (immediately revokes token in database).
-4. **How to View Inquiries:** After login, view totals at the top (New, Scheduled, Completed) and filter/search inquiries by village, phone, name, reference code, or status.
-5. **How to Update Inquiry Status:** Open/select an inquiry row and update status (`New`, `Contacted`, `Pending Confirmation`, `Scheduled`, `In Progress`, `Completed`, `Cancelled`) and private owner notes, then click **Save**.
-6. **How to Contact Customers on WhatsApp:** Click the manual WhatsApp follow-up link beside an inquiry (`WhatsApp Consent` is shown). Pre-filled Marathi/English text opens in WhatsApp for manual review and sending.
-7. **How to Export Inquiries:** Click **Export CSV** in `/admin` to download a spreadsheet of all inquiries.
-8. **How to Back Up Database:** Export CSV from `/admin` weekly, or run `scripts/db_backup.py export --file ...json` / `pg_dump` to store a full backup outside the repo.
-9. **How to Restore Database:** Run `scripts/db_backup.py restore --file ...json` against the target `DATABASE_URL` (idempotent; skips existing records by phone/reference code).
-10. **How to Change Business Information:** Update `src/config/business.ts` (frontend), Render environment variables (`BUSINESS_PHONE`, `WHATSAPP_NUMBER`, `OPERATING_HOURS_*`), and `backend/data/kb/01_business_and_location.md`, then redeploy.
-11. **How to Change Services:** Update `src/config/services.ts`, `backend/app/schemas.py`, `backend/app/routes/public.py`, and `backend/data/kb/02_agricultural_services.md`, then test and redeploy.
-12. **How to Update Environment Variables:**
-    - Backend secrets (`ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `DATABASE_URL`, `ALLOWED_ORIGINS`): **Render Dashboard -> Service -> Environment** (triggers clean restart).
-    - Frontend API endpoint (`VITE_API_BASE_URL`): **Cloudflare Pages -> Settings -> Environment Variables** (triggers new static build).
+2. **Customer Inquiry Delivery:** Customers receive immediate WhatsApp handoff (`wa.me`) prefilled with inquiry details while confirmed submissions are stored safely in Neon PostgreSQL (`DT-XXXXX` reference code).
+3. **Database Backups:** Run `scripts/db_backup.py export --file ...json` or `pg_dump "$DATABASE_URL"` regularly and store backups outside the repository.
+4. **Restore Database:** Run `scripts/db_backup.py restore --file ...json` against the target `DATABASE_URL` (idempotent; skips existing records by phone/reference code).
+5. **Change Business Information:** Update `src/config/business.ts` (frontend), Render environment variables (`BUSINESS_PHONE`, `WHATSAPP_NUMBER`, `OPERATING_HOURS_*`), and `backend/data/kb/01_business_and_location.md`, then redeploy.
+6. **Change Services:** Update `src/config/services.ts`, `backend/app/schemas.py`, `backend/app/routes/public.py`, and `backend/data/kb/02_agricultural_services.md`, then test and redeploy.
+7. **Update Environment Variables:**
+   - Backend secrets/settings (`DATABASE_URL`, `ALLOWED_ORIGINS`): **Render Dashboard -> Service -> Environment** (triggers clean restart).
+   - Frontend API endpoint (`VITE_API_BASE_URL`): **Cloudflare Pages -> Settings -> Environment Variables** (triggers new static build).

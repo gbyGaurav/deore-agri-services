@@ -17,13 +17,11 @@ from app.db import (
     init_db,
     is_sqlite_url,
     make_session_factory,
-    purge_expired_revoked_tokens,
 )
 from app.kb import TractorKnowledgeBase
 from app.llm import BaseLLMProvider, GeminiProvider
-from app.routes.admin import build_admin_router
 from app.routes.public import build_public_router
-from app.security import SlidingWindowRateLimiter, seed_or_sync_admin_user
+from app.security import SlidingWindowRateLimiter
 
 logger = logging.getLogger(__name__)
 
@@ -48,14 +46,10 @@ def create_app(
 
     assistant = TractorAssistant(settings=cfg, kb=kb, llm_provider=provider)
     rate_limiter = SlidingWindowRateLimiter(cfg.rate_limit_per_minute, window_seconds=60.0)
-    login_limiter = SlidingWindowRateLimiter(cfg.admin_login_limit_per_5min, window_seconds=300.0)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         init_db(engine)
-        with session_factory() as db:
-            seed_or_sync_admin_user(db, cfg.admin_username, cfg.admin_password)
-            purged = purge_expired_revoked_tokens(db)
         logger.info(
             "Deore Tractor backend initialized",
             extra={
@@ -63,7 +57,6 @@ def create_app(
                 "db_backend": "sqlite" if is_sqlite_url(cfg.database_url) else "postgresql",
                 "ai_enabled": cfg.ai_assistant_enabled,
                 "whatsapp_provider": cfg.whatsapp_provider,
-                "purged_revoked_tokens": purged,
             },
         )
         try:
@@ -87,19 +80,16 @@ def create_app(
     application.state.kb = kb
     application.state.assistant = assistant
     application.state.rate_limiter = rate_limiter
-    application.state.login_limiter = login_limiter
-    application.state.revoked_tokens = set()
 
     application.add_middleware(
         CORSMiddleware,
         allow_origins=cfg.allowed_origins_list,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+        allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["*"],
     )
 
     application.include_router(build_public_router(get_db))
-    application.include_router(build_admin_router(get_db))
     return application
 
 

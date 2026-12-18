@@ -13,16 +13,6 @@ ALLOWED_SERVICES = Literal[
     "tractor-trolley",
 ]
 
-ALLOWED_STATUSES = Literal[
-    "new",
-    "contacted",
-    "pending_confirmation",
-    "scheduled",
-    "in_progress",
-    "completed",
-    "cancelled",
-]
-
 
 class InquiryCreateRequest(BaseModel):
     customer_name: str = Field(..., min_length=2, max_length=120)
@@ -34,17 +24,8 @@ class InquiryCreateRequest(BaseModel):
     message: str | None = Field(default=None, max_length=1000)
     language: Literal["mr", "en"] = "mr"
     whatsapp_consent: bool = False
+    client_request_id: str | None = Field(default=None, max_length=64, pattern=r"^[a-zA-Z0-9_-]*$")
     website: str | None = Field(default=None, max_length=200)  # honeypot
-
-
-class InquiryUpdateRequest(BaseModel):
-    status: ALLOWED_STATUSES
-    owner_notes: str | None = Field(default=None, max_length=1000)
-
-
-class AdminLoginRequest(BaseModel):
-    username: str = Field(..., min_length=1, max_length=64)
-    password: str = Field(..., min_length=1, max_length=256)
 
 
 class AssistantChatRequest(BaseModel):

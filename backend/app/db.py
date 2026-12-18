@@ -18,7 +18,7 @@ from sqlalchemy import (
     String,
     Text,
     create_engine,
-    delete,
+    inspect,
     text,
 )
 from sqlalchemy.engine import Engine
@@ -40,28 +40,6 @@ SERVICE_LABELS = {
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
-
-
-class AdminUser(Base):
-    """Independent owner/admin account with salted PBKDF2 password hash."""
-
-    __tablename__ = "admin_users"
-
-    id = Column(Integer, primary_key=True, index=True)
-    username = Column(String(64), unique=True, nullable=False, index=True)
-    password_hash = Column(String(256), nullable=False)
-    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
-
-
-class RevokedToken(Base):
-    """Persisted SHA-256 hashes of logged-out admin tokens (survives Render sleep/restarts)."""
-
-    __tablename__ = "revoked_tokens"
-
-    id = Column(Integer, primary_key=True, index=True)
-    token_hash = Column(String(64), unique=True, nullable=False, index=True)
-    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
-    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
 
 
 class Customer(Base):
@@ -88,6 +66,7 @@ class ServiceInquiry(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     reference_code = Column(String(20), unique=True, nullable=False, index=True)
+    client_request_id = Column(String(64), unique=True, nullable=True, index=True)
     customer_id = Column(Integer, ForeignKey("customers.id"), nullable=False)
     customer_name = Column(String(120), nullable=False)
     phone = Column(String(24), nullable=False, index=True)
@@ -198,10 +177,22 @@ def make_session_factory(engine: Engine) -> sessionmaker[Session]:
 
 
 def init_db(engine: Engine, retries: int = 2) -> None:
-    """Idempotently create missing tables without dropping or overwriting existing records."""
+    """Idempotently create missing tables/columns without dropping or overwriting existing records."""
     for attempt in range(retries + 1):
         try:
             Base.metadata.create_all(bind=engine)
+            inspector = inspect(engine)
+            if inspector.has_table("service_inquiries"):
+                cols = {c["name"] for c in inspector.get_columns("service_inquiries")}
+                if "client_request_id" not in cols:
+                    with engine.begin() as conn:
+                        conn.execute(text("ALTER TABLE service_inquiries ADD COLUMN client_request_id VARCHAR(64)"))
+                        conn.execute(
+                            text(
+                                "CREATE UNIQUE INDEX IF NOT EXISTS "
+                                "ix_service_inquiries_client_request_id ON service_inquiries (client_request_id)"
+                            )
+                        )
             return
         except OperationalError as exc:
             if attempt >= retries:
@@ -226,12 +217,6 @@ def check_db_connection(engine: Engine) -> bool:
                 continue
             return False
     return False
-
-
-def purge_expired_revoked_tokens(db: Session) -> int:
-    result = db.execute(delete(RevokedToken).where(RevokedToken.expires_at < utc_now()))
-    db.commit()
-    return int(result.rowcount or 0)
 
 
 def get_db_dependency(session_factory: sessionmaker[Session]):

@@ -9,7 +9,7 @@ import time
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from app.db import SERVICE_LABELS, Customer, ServiceInquiry, check_db_connection, is_sqlite_url, utc_now
@@ -19,17 +19,15 @@ from app.notifications import (
     create_followup_notification_record,
 )
 from app.schemas import AssistantChatRequest, AssistantChatResponse, InquiryCreateRequest
-from app.security import check_and_increment_daily_cap, is_valid_indian_mobile, normalize_indian_phone
+from app.security import (
+    check_and_increment_daily_cap,
+    get_client_ip,
+    is_valid_indian_mobile,
+    normalize_indian_phone,
+)
 
 logger = logging.getLogger(__name__)
 URL_RE = re.compile(r"(https?://|www\.)", re.IGNORECASE)
-
-
-def _client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for")
-    if fwd:
-        return fwd.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
 
 
 def _generate_ref_code(db: Session) -> str:
@@ -88,8 +86,15 @@ def build_public_router(get_db) -> APIRouter:
         if payload.website and payload.website.strip():
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid submission.")
 
+        settings = request.app.state.settings
         rate_limiter = request.app.state.rate_limiter
-        allowed, retry_after = rate_limiter.allow(f"inq:{_client_ip(request)}")
+        client_ip = get_client_ip(
+            request,
+            settings.trust_proxy_headers,
+            settings.trusted_proxy_hops,
+            settings.trusted_client_ip_header,
+        )
+        allowed, retry_after = rate_limiter.allow(f"inq:{client_ip}")
         if not allowed:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -126,11 +131,27 @@ def build_public_router(get_db) -> APIRouter:
         if clean_message and (len(URL_RE.findall(clean_message)) >= 3 or "<script" in clean_message.lower()):
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Message failed spam check.")
 
-        settings = request.app.state.settings
+        clean_req_id = (payload.client_request_id or "").strip() or None
         recent_cutoff = utc_now() - timedelta(minutes=5)
 
         for attempt in range(2):
             try:
+                if clean_req_id:
+                    existing_by_req = (
+                        db.query(ServiceInquiry)
+                        .filter(ServiceInquiry.client_request_id == clean_req_id)
+                        .first()
+                    )
+                    if existing_by_req is not None:
+                        wa_text = build_owner_inquiry_wa_message(existing_by_req, settings)
+                        return {
+                            "ok": True,
+                            "duplicate": True,
+                            "reference_code": existing_by_req.reference_code,
+                            "message": "Duplicate inquiry prevented; returning existing submission reference.",
+                            "whatsapp_url": build_wa_me_url(settings.whatsapp_number, wa_text),
+                        }
+
                 existing_recent = (
                     db.query(ServiceInquiry)
                     .filter(
@@ -175,6 +196,7 @@ def build_public_router(get_db) -> APIRouter:
                 ref_code = _generate_ref_code(db)
                 inquiry = ServiceInquiry(
                     reference_code=ref_code,
+                    client_request_id=clean_req_id,
                     customer_id=customer.id,
                     customer_name=clean_name,
                     phone=norm_phone,
@@ -203,6 +225,27 @@ def build_public_router(get_db) -> APIRouter:
                     "message": "Inquiry saved successfully.",
                     "whatsapp_url": build_wa_me_url(settings.whatsapp_number, wa_text),
                 }
+            except IntegrityError:
+                db.rollback()
+                if clean_req_id:
+                    existing_by_req = (
+                        db.query(ServiceInquiry)
+                        .filter(ServiceInquiry.client_request_id == clean_req_id)
+                        .first()
+                    )
+                    if existing_by_req is not None:
+                        wa_text = build_owner_inquiry_wa_message(existing_by_req, settings)
+                        return {
+                            "ok": True,
+                            "duplicate": True,
+                            "reference_code": existing_by_req.reference_code,
+                            "message": "Duplicate inquiry prevented; returning existing submission reference.",
+                            "whatsapp_url": build_wa_me_url(settings.whatsapp_number, wa_text),
+                        }
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Could not save inquiry due to a conflicting record. Please retry.",
+                )
             except OperationalError as exc:
                 db.rollback()
                 if attempt == 0:
@@ -231,7 +274,13 @@ def build_public_router(get_db) -> APIRouter:
         if len(cleaned) > settings.max_message_length:
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Message too long.")
 
-        allowed, retry_after = rate_limiter.allow(f"ai:{_client_ip(request)}")
+        client_ip = get_client_ip(
+            request,
+            settings.trust_proxy_headers,
+            settings.trusted_proxy_hops,
+            settings.trusted_client_ip_header,
+        )
+        allowed, retry_after = rate_limiter.allow(f"ai:{client_ip}")
         if not allowed:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,

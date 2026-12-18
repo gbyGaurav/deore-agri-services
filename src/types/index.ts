@@ -10,15 +10,6 @@ export type ServiceId =
   | 'ploughing-nangarani'
   | 'tractor-trolley';
 
-export type InquiryStatus =
-  | 'new'
-  | 'contacted'
-  | 'pending_confirmation'
-  | 'scheduled'
-  | 'in_progress'
-  | 'completed'
-  | 'cancelled';
-
 export interface ServiceItem {
   id: ServiceId;
   name: {
@@ -129,6 +120,7 @@ export interface InquirySubmitPayload {
   message?: string;
   language: Language;
   whatsapp_consent: boolean;
+  client_request_id?: string;
   website?: string;
 }
 

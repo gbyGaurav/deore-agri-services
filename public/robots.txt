@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /admin
 Disallow: /api/
 
 # Sitemap is auto-populated in production builds when VITE_SITE_URL is configured.

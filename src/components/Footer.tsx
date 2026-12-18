@@ -2,15 +2,11 @@ import React from 'react';
 import { useLanguage } from '../context/useLanguage';
 import { businessConfig, getWhatsAppGeneralLink } from '../config/business';
 import { agriculturalServices } from '../config/services';
-import { Tractor, Phone, MessageCircle, MapPin, Clock, Globe, ArrowUp, Lock } from 'lucide-react';
+import { Tractor, Phone, MessageCircle, MapPin, Clock, Globe, ArrowUp } from 'lucide-react';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-interface FooterProps {
-  onOpenAdmin: () => void;
-}
-
-export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
+export const Footer: React.FC = () => {
   const { language, toggleLanguage, t } = useLanguage();
 
   const scrollToTop = () => {
@@ -115,15 +111,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>{t.footer.languageSwitchLabel} {t.nav.languageLabel}</span>
-              </button>
-
-              <button
-                onClick={onOpenAdmin}
-                type="button"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-agri-800 bg-agri-900/70 text-xs font-semibold text-agri-300 hover:text-white transition-colors"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                <span>{t.footer.adminLink}</span>
               </button>
             </div>
           </div>

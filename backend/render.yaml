@@ -14,15 +14,15 @@ services:
         value: production
       - key: DATABASE_URL
         sync: false # Set Neon PostgreSQL URL (?sslmode=require) in Render Dashboard
-      - key: ADMIN_USERNAME
-        value: admin
-      - key: ADMIN_PASSWORD
-        sync: false # REQUIRED: Set strong owner password in Render Dashboard
-      - key: ADMIN_SESSION_SECRET
-        sync: false # REQUIRED in production: Set random 64-char hex secret in Render Dashboard
       - key: ALLOWED_ORIGINS
         sync: false # Set to your Cloudflare Pages URL (e.g. https://deore-tractor.pages.dev)
       - key: WHATSAPP_PROVIDER
         value: manual
       - key: AI_ASSISTANT_ENABLED
         value: "false"
+      - key: TRUST_PROXY_HEADERS
+        value: "false" # Safe default until live Render proxy headers and hop count are verified in production
+      - key: TRUSTED_PROXY_HOPS
+        value: "1" # Temporary configuration-consistent default (unverified for Render until live inspection)
+      - key: TRUSTED_CLIENT_IP_HEADER
+        value: "" # Optional: "cf-connecting-ip" or "true-client-ip" only after verifying edge stripping on Render

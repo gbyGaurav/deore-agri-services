@@ -3,8 +3,8 @@ import { useLanguage } from '../context/useLanguage';
 import { businessConfig, getWhatsAppGeneralLink } from '../config/business';
 import { agriculturalServices } from '../config/services';
 import { CONTRACT_PREFILL_TEXT } from '../config/pricing';
-import { submitInquiry } from '../config/api';
-import type { ServiceId } from '../types';
+import { submitInquiryWithRetry, type InquirySaveStage } from '../config/api';
+import type { InquirySubmitPayload, ServiceId } from '../types';
 import {
   Phone,
   MessageCircle,
@@ -15,7 +15,17 @@ import {
   Compass,
   CheckCircle,
   FileCheck2,
+  AlertTriangle,
+  Loader2,
+  RotateCcw,
 } from 'lucide-react';
+
+function createClientRequestId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `req_${crypto.randomUUID().replace(/-/g, '')}`;
+  }
+  return `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+}
 
 interface ContactSectionProps {
   selectedService: ServiceId;
@@ -44,10 +54,26 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   const [websiteHp, setWebsiteHp] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
-  const [sentInfo, setSentInfo] = useState<{
-    waUrl: string;
-    referenceCode?: string;
-  } | null>(null);
+  const [saveStatus, setSaveStatus] = useState<
+    | null
+    | {
+        state: 'pending';
+        stage: InquirySaveStage;
+        waUrl: string;
+      }
+    | {
+        state: 'saved';
+        waUrl: string;
+        referenceCode: string;
+        duplicate?: boolean;
+      }
+    | {
+        state: 'failed';
+        waUrl: string;
+        errorDetail: string;
+        lastPayload: InquirySubmitPayload;
+      }
+  >(null);
 
   const currentServiceObj =
     agriculturalServices.find((s) => s.id === selectedService) || agriculturalServices[0];
@@ -106,42 +132,26 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     return `https://wa.me/${businessConfig.whatsapp.number}?text=${encodeURIComponent(message)}`;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const persistToBackend = async (payload: InquirySubmitPayload, waUrl: string) => {
     setSubmitting(true);
+    setSaveStatus({ state: 'pending', stage: 'attempt-1', waUrl });
 
-    const waUrl = buildDetailedWhatsAppUrl();
-
-    // Open WhatsApp synchronously in user-gesture handler so popup blockers never interfere
     try {
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-    } catch {
-      // Direct fallback button remains available in confirmation banner
-    }
-
-    setSentInfo({ waUrl });
-
-    // Best-effort background save to FastAPI/PostgreSQL with 3s timeout (never shows a blocking error banner)
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 3000);
-    try {
-      const res = await submitInquiry(
-        {
-          customer_name: customerName.trim(),
-          phone: phone.trim(),
-          village: village.trim(),
-          service_id: selectedService,
-          area_or_duration: areaOrDuration.trim() || undefined,
-          preferred_date: preferredDate.trim() || undefined,
-          message: finalNotes || undefined,
-          language,
-          whatsapp_consent: whatsappConsent,
-          website: websiteHp,
+      const res = await submitInquiryWithRetry(payload, {
+        onStageChange: (stage) => {
+          setSaveStatus((prev) =>
+            prev && prev.state === 'pending' ? { ...prev, stage } : prev
+          );
         },
-        { signal: controller.signal, keepalive: true }
-      );
+      });
 
-      setSentInfo({ waUrl: res.whatsapp_url || waUrl, referenceCode: res.reference_code });
+      setSaveStatus({
+        state: 'saved',
+        waUrl: res.whatsapp_url || waUrl,
+        referenceCode: res.reference_code,
+        duplicate: Boolean(res.duplicate),
+      });
+
       if (!res.duplicate) {
         setCustomerName('');
         setPhone('');
@@ -151,12 +161,50 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
         setNotes('');
         setIsContractPricing(false);
       }
-    } catch {
-      // Keep UX smooth cleanly on WhatsApp even when local/remote API is unreachable or waking up
+    } catch (err) {
+      const errorDetail =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to reach the backend server.';
+      setSaveStatus({
+        state: 'failed',
+        waUrl,
+        errorDetail,
+        lastPayload: payload,
+      });
     } finally {
-      window.clearTimeout(timeoutId);
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+
+    const waUrl = buildDetailedWhatsAppUrl();
+
+    // Open WhatsApp synchronously in user-gesture handler so popup blockers never interfere
+    try {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch {
+      // Direct fallback button remains available in status banner below
+    }
+
+    const payload: InquirySubmitPayload = {
+      customer_name: customerName.trim(),
+      phone: phone.trim(),
+      village: village.trim(),
+      service_id: selectedService,
+      area_or_duration: areaOrDuration.trim() || undefined,
+      preferred_date: preferredDate.trim() || undefined,
+      message: finalNotes || undefined,
+      language,
+      whatsapp_consent: whatsappConsent,
+      client_request_id: createClientRequestId(),
+      website: websiteHp,
+    };
+
+    await persistToBackend(payload, waUrl);
   };
 
   return (
@@ -450,7 +498,38 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <span>{t.contact.instantWaNote}</span>
               </div>
 
-              {sentInfo && (
+              {saveStatus?.state === 'pending' && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-4 rounded-xl border bg-amberGold-50 border-amberGold-300 text-agri-950 text-sm space-y-3"
+                >
+                  <div className="flex items-start gap-2.5 font-semibold">
+                    <Loader2 className="w-5 h-5 text-amberGold-700 shrink-0 mt-0.5 animate-spin" />
+                    <div>
+                      <p>{t.contact.savingPendingTitle}</p>
+                      {saveStatus.stage === 'waking' && (
+                        <p className="text-xs text-amberGold-900 mt-1">{t.contact.savingWakingHint}</p>
+                      )}
+                      {saveStatus.stage === 'retrying' && (
+                        <p className="text-xs text-amberGold-900 mt-1">{t.contact.savingRetryingHint}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <a
+                    href={saveStatus.waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm"
+                  >
+                    <MessageCircle className="w-4 h-4 fill-white" />
+                    <span>{t.contact.whatsappReopenBtn}</span>
+                  </a>
+                </div>
+              )}
+
+              {saveStatus?.state === 'saved' && (
                 <div
                   role="status"
                   aria-live="polite"
@@ -459,17 +538,19 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   <div className="flex items-start gap-2.5 font-semibold">
                     <CheckCircle className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
                     <div>
-                      <p>{t.contact.whatsappReadyMsg}</p>
-                      {sentInfo.referenceCode && (
-                        <p className="text-xs text-emerald-800 mt-1">
-                          {t.contact.recordedRefPrefix} {sentInfo.referenceCode})
-                        </p>
-                      )}
+                      <p>
+                        {saveStatus.duplicate
+                          ? t.contact.duplicateSavedTitle
+                          : t.contact.savedSuccessTitle}
+                      </p>
+                      <p className="text-xs text-emerald-800 mt-1 font-mono">
+                        {t.contact.recordedRefPrefix} {saveStatus.referenceCode}
+                      </p>
                     </div>
                   </div>
 
                   <a
-                    href={sentInfo.waUrl}
+                    href={saveStatus.waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm"
@@ -477,6 +558,51 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <MessageCircle className="w-4 h-4 fill-white" />
                     <span>{t.contact.whatsappReopenBtn}</span>
                   </a>
+                </div>
+              )}
+
+              {saveStatus?.state === 'failed' && (
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  className="p-4 rounded-xl border bg-rose-50 border-rose-300 text-rose-950 text-sm space-y-3"
+                >
+                  <div className="flex items-start gap-2.5 font-semibold">
+                    <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
+                    <div>
+                      <p>{t.contact.saveFailedTitle}</p>
+                      <p className="text-xs text-rose-800 mt-1">{saveStatus.errorDetail}</p>
+                      <p className="text-xs text-rose-900 mt-1 font-normal">{t.contact.saveFailedHelp}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => persistToBackend(saveStatus.lastPayload, saveStatus.waUrl)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-agri-800 hover:bg-agri-900 disabled:opacity-60 text-white text-xs font-bold shadow-sm"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>{t.contact.retrySaveBtn}</span>
+                    </button>
+                    <a
+                      href={saveStatus.waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 fill-white" />
+                      <span>{t.contact.whatsappReopenBtn}</span>
+                    </a>
+                    <a
+                      href={businessConfig.phone.telLink}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-cream-50 border border-rose-300 text-rose-900 text-xs font-bold"
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                      <span>{businessConfig.phone.display}</span>
+                    </a>
+                  </div>
                 </div>
               )}
             </form>

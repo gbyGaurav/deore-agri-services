@@ -13,12 +13,11 @@ test('location is Kupkheda without outdated Khupkheda spelling, pending placehol
   const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const contactTsx = fs.readFileSync(path.join(root, 'src/components/ContactSection.tsx'), 'utf8');
   const heroTsx = fs.readFileSync(path.join(root, 'src/components/Hero.tsx'), 'utf8');
-  const adminTsx = fs.readFileSync(path.join(root, 'src/components/AdminDashboard.tsx'), 'utf8');
   const localAstTs = fs.readFileSync(path.join(root, 'src/config/localAssistant.ts'), 'utf8');
 
   assert.match(businessTs, /Kupkheda, Baglan, Nashik, Maharashtra, India/);
   assert.match(businessTs, /कुपखेडा, बागलाण तालुका, नाशिक जिल्हा, महाराष्ट्र/);
-  const activeBundle = businessTs + translationsTs + availabilityTsx + indexHtml + contactTsx + heroTsx + adminTsx;
+  const activeBundle = businessTs + translationsTs + availabilityTsx + indexHtml + contactTsx + heroTsx;
   assert.doesNotMatch(activeBundle, /Pending confirmation|लवकरच निश्चित होईल|Khupkheda|खुपखेडा/);
   assert.doesNotMatch(localAstTs, /2,400|20–39|२०–३९/);
 });
@@ -102,7 +101,7 @@ test('SEO metadata, robots.txt, sitemap.xml, and Schema.org LocalBusiness JSON-L
   const distIndex = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
 
   assert.doesNotMatch(robots + sitemap, /yourdomain\.com/);
-  assert.match(robots, /Disallow:\s*\/admin/);
+  assert.doesNotMatch(robots, /\/admin/);
   assert.match(robots, /Disallow:\s*\/api\//);
   assert.doesNotMatch(sitemap, /\/admin|\/api|#/);
   assert.match(sitemap, /<loc>\/<\/loc>/);
@@ -201,10 +200,100 @@ test('.gitignore allows KB docs while excluding secrets, databases, and backups'
   assert.equal(isIgnored('backups/deore_backup.json'), true);
 });
 
-test('backend/render.yaml enforces zero-cost production configuration', () => {
+test('backend/render.yaml enforces zero-cost production configuration without admin system', () => {
   const renderYaml = fs.readFileSync(path.join(root, 'backend/render.yaml'), 'utf8');
+  const backendEnvExample = fs.readFileSync(path.join(root, 'backend/.env.example'), 'utf8');
   assert.match(renderYaml, /plan:\s*free/);
   assert.match(renderYaml, /ENVIRONMENT\s*\r?\n\s*value:\s*production/);
   assert.match(renderYaml, /WHATSAPP_PROVIDER\s*\r?\n\s*value:\s*manual/);
   assert.match(renderYaml, /AI_ASSISTANT_ENABLED\s*\r?\n\s*value:\s*"false"/);
+  assert.match(renderYaml, /TRUST_PROXY_HEADERS\s*\r?\n\s*value:\s*"false"/);
+  assert.match(renderYaml, /TRUSTED_PROXY_HOPS\s*\r?\n\s*value:\s*"1"/);
+  assert.match(renderYaml, /TRUSTED_CLIENT_IP_HEADER\s*\r?\n\s*value:\s*""/);
+  assert.doesNotMatch(renderYaml + backendEnvExample, /ADMIN_PASSWORD|ADMIN_SESSION_SECRET|ADMIN_USERNAME/);
+
+  assert.equal(fs.existsSync(path.join(root, 'src/components/AdminDashboard.tsx')), false);
+  assert.equal(fs.existsSync(path.join(root, 'backend/app/routes/admin.py')), false);
+
+  const appTsx = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  const footerTsx = fs.readFileSync(path.join(root, 'src/components/Footer.tsx'), 'utf8');
+  const translationsTs = fs.readFileSync(path.join(root, 'src/config/translations.ts'), 'utf8');
+  assert.doesNotMatch(appTsx + footerTsx + translationsTs, /AdminDashboard|\/admin|adminLink/);
+});
+
+test('Cloudflare Pages Node.js version, KB sync, and cold-start retry persistence are configured cleanly', async () => {
+  const nodeVersion = fs.readFileSync(path.join(root, '.node-version'), 'utf8').trim();
+  assert.equal(nodeVersion, '22.12.0');
+
+  const kb1 = fs.readFileSync(path.join(root, 'backend/data/kb/01_business_and_location.md'), 'utf8');
+  const kb2 = fs.readFileSync(path.join(root, 'backend/data/kb/02_agricultural_services.md'), 'utf8');
+  assert.doesNotMatch(kb1 + kb2, /Verification Pending|NOT listed online|2,400|20–39/i);
+  for (const rate of ['₹1,200/hour', '₹1,800/acre', '₹1,500/acre', '₹1,000', '₹2,000', '₹2,500']) {
+    assert.ok(kb1.includes(rate), `KB must include confirmed rate: ${rate}`);
+  }
+
+  const contactTsx = fs.readFileSync(path.join(root, 'src/components/ContactSection.tsx'), 'utf8');
+  assert.match(contactTsx, /submitInquiryWithRetry/);
+  assert.match(contactTsx, /client_request_id/);
+  assert.doesNotMatch(contactTsx, /setTimeout\(\(\)\s*=>\s*controller\.abort\(\),\s*3000\)/);
+
+  // Verify bounded retry behavior reuses exact client_request_id on transient failure and aborts fast on 422
+  const { ApiSubmitError, submitInquiryWithRetry } = await import('../src/config/api.ts');
+  const seenIds = [];
+  const stages = [];
+  let calls = 0;
+  const okRes = await submitInquiryWithRetry(
+    {
+      customer_name: 'Test Farmer',
+      phone: '9876543210',
+      village: 'Kupkheda',
+      service_id: 'rotavator',
+      language: 'mr',
+      whatsapp_consent: true,
+      client_request_id: 'req_unit_retry_1',
+    },
+    {
+      timeoutMs: 1000,
+      retryDelayMs: 1,
+      wakingNoticeMs: 0,
+      onStageChange: (s) => stages.push(s),
+      fetchImpl: async (p) => {
+        calls++;
+        seenIds.push(p.client_request_id);
+        if (calls === 1) {
+          throw new ApiSubmitError('Waking up', { status: 503, retryable: true });
+        }
+        return { ok: true, duplicate: false, reference_code: 'DT-12345', message: 'ok' };
+      },
+    }
+  );
+  assert.equal(okRes.reference_code, 'DT-12345');
+  assert.deepEqual(seenIds, ['req_unit_retry_1', 'req_unit_retry_1']);
+  assert.deepEqual(stages, ['attempt-1', 'retrying']);
+
+  let validationCalls = 0;
+  await assert.rejects(
+    () =>
+      submitInquiryWithRetry(
+        {
+          customer_name: 'Bad',
+          phone: '12345',
+          village: 'Kupkheda',
+          service_id: 'rotavator',
+          language: 'mr',
+          whatsapp_consent: false,
+          client_request_id: 'req_unit_422',
+        },
+        {
+          retryDelayMs: 1,
+          wakingNoticeMs: 0,
+          fetchImpl: async () => {
+            validationCalls++;
+            throw new ApiSubmitError('Invalid phone', { status: 422, retryable: false });
+          },
+        }
+      ),
+    (err) => err instanceof ApiSubmitError && err.status === 422
+  );
+  assert.equal(validationCalls, 1);
 });
