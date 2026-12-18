@@ -4,10 +4,10 @@ import type { ServiceItem } from '../types';
  * AGRICULTURAL SERVICES CONFIGURATION
  * Deore Tractor & Agricultural Services / देवरे ट्रॅक्टर व कृषी सेवा
  *
- * Visuals default to custom original SVG agricultural illustrations.
- * When real client photographs become available, set `optionalImageUrl`
- * (e.g., '/images/services/rotavator.jpg') and the UI will use them
- * automatically with illustration fallback on load error.
+ * Verified local assets live in `public/images/services/` (source URLs and
+ * licenses are documented in `docs/IMAGE_CREDITS_AND_LICENSES.md`).
+ * Any service without a verified photograph renders its SVG illustration
+ * automatically via `<AgriVisual />`.
  */
 
 export const agriculturalServices: ServiceItem[] = [
@@ -26,7 +26,14 @@ export const agriculturalServices: ServiceItem[] = [
       en: 'Used before sowing or planting to pulverize and level soil, mix organic manure evenly, and prepare a clean seedbed.',
     },
     category: 'field-prep',
-    imageUrl: 'https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/images/services/rotavator-demo.webp',
+    imageAlt: {
+      mr: 'देवरे ट्रॅक्टरच्या रोटर कामाच्या प्रात्यक्षिक व्हिडिओमधील शेतातील ट्रॅक्टर व रोटाव्हेटर दृश्य',
+      en: 'Tractor operating orange rotavator in farm field from client demonstration video',
+    },
+    demoVideoUrl: 'https://drive.google.com/file/d/1R_eJGXrrZgPooK4XpxRfnNFixebEmdU7/view?usp=sharing',
+    demoVideoPreviewUrl: 'https://drive.google.com/file/d/1R_eJGXrrZgPooK4XpxRfnNFixebEmdU7/preview',
+    visualKind: 'client-demo',
     iconName: 'RotateCw',
     popular: true,
   },
@@ -45,7 +52,12 @@ export const agriculturalServices: ServiceItem[] = [
       en: 'Loosens compacted topsoil, removes surface weeds, and improves soil aeration for primary and secondary farm prep.',
     },
     category: 'cultivation',
-    imageUrl: 'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/images/services/tiller-cultivator.webp',
+    imageAlt: {
+      mr: 'ट्रॅक्टरला जोडलेले स्प्रिंग-लोड टिलर / कल्टिव्हेटर यंत्र',
+      en: 'Tractor-mounted spring-loaded tine tiller cultivator implement',
+    },
+    visualKind: 'licensed-reference',
     iconName: 'Layers',
     popular: true,
   },
@@ -64,7 +76,12 @@ export const agriculturalServices: ServiceItem[] = [
       en: 'Forms consistent raised beds and drainage furrows suitable for onions, vegetables, and drip-irrigation layouts.',
     },
     category: 'field-prep',
-    imageUrl: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/images/services/bed-shaping.webp',
+    imageAlt: {
+      mr: 'शेतात समांतर उंच बेड आणि सऱ्या तयार करणारे ट्रॅक्टर यंत्र',
+      en: 'Tractor shaping raised agricultural planting beds and parallel furrows',
+    },
+    visualKind: 'licensed-reference',
     iconName: 'Grid',
     popular: true,
   },
@@ -83,7 +100,12 @@ export const agriculturalServices: ServiceItem[] = [
       en: 'Secondary tillage to crush large soil clods, smooth topsoil, and prepare an even surface prior to sowing.',
     },
     category: 'cultivation',
-    imageUrl: 'https://images.unsplash.com/photo-1590682680695-43b964a3ae17?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/images/services/vakhar-disc-harrow.webp',
+    imageAlt: {
+      mr: 'नांगरलेल्या शेतात ढेकळे फोडून जमीन सपाट करणारे ट्रॅक्टर हॅरो / वखर यंत्र',
+      en: 'Tractor pulling disc harrow across ploughed farmland to break soil clods',
+    },
+    visualKind: 'licensed-reference',
     iconName: 'Shovel',
   },
   {
@@ -101,7 +123,12 @@ export const agriculturalServices: ServiceItem[] = [
       en: 'Deep primary ploughing turns dense soil layers, buries crop stubble, and exposes soil to sunlight before monsoon or sowing.',
     },
     category: 'cultivation',
-    imageUrl: 'https://images.unsplash.com/photo-1530267981375-f0de937f5f13?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/images/services/ploughing-nangarani.webp',
+    imageAlt: {
+      mr: 'महाराष्ट्रातील शेतात ट्रॅक्टरला जोडलेल्या नांगराने खोल नांगरणीचे काम',
+      en: 'Tractor fitted with reversible hydraulic Nagar plough working Indian farm soil',
+    },
+    visualKind: 'licensed-reference',
     iconName: 'Compass',
   },
   {
@@ -119,7 +146,11 @@ export const agriculturalServices: ServiceItem[] = [
       en: 'Reliable tractor-trolley haulage for harvested crops, organic manure, fertilizers, and essential farm supplies.',
     },
     category: 'transport',
-    imageUrl: 'https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=800&q=80',
+    imageAlt: {
+      mr: 'कृषी ट्रॉली वाहतूक सेवेचे प्रातिनिधिक चित्र',
+      en: 'Representative illustration of agricultural tractor trolley haulage',
+    },
+    visualKind: 'illustration',
     iconName: 'Truck',
     popular: true,
   },

@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/useLanguage';
 import { agriculturalServices } from '../config/services';
 import { getServiceRateBadgeText } from '../config/pricing';
 import { getWhatsAppServiceLink, businessConfig } from '../config/business';
 import { AgriVisual } from './illustrations/AgriIllustrations';
-import type { ServiceCategory, ServiceId } from '../types';
+import type { ServiceCategory, ServiceId, ServiceItem } from '../types';
 import {
   MessageCircle,
   Phone,
@@ -13,6 +13,9 @@ import {
   ChevronUp,
   ArrowRight,
   Send,
+  PlayCircle,
+  X,
+  ExternalLink,
 } from 'lucide-react';
 
 interface ServicesSectionProps {
@@ -24,6 +27,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
   const [activeCategory, setActiveCategory] = useState<'all' | ServiceCategory>('all');
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [activeVideoService, setActiveVideoService] = useState<ServiceItem | null>(null);
+
+  useEffect(() => {
+    if (!activeVideoService) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveVideoService(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeVideoService]);
 
   const toggleExpand = (id: string) => {
     setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -96,18 +109,18 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
                 key={service.id}
                 className="bg-white rounded-2xl overflow-hidden border border-agri-200/80 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-300 flex flex-col group"
               >
-                {/* Service Image Header Container (c50f80e visual with offline SVG fallback) */}
+                {/* Service Image Header Container (with graceful SVG fallback) */}
                 <div className="relative h-52 sm:h-56 overflow-hidden bg-agri-900">
                   {!showFallbackSvg ? (
                     <img
                       src={activePhoto}
-                      alt={service.name[language]}
+                      alt={service.imageAlt[language]}
                       loading="lazy"
                       onError={() => setFailedImages((prev) => ({ ...prev, [service.id]: true }))}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 filter brightness-95"
                     />
                   ) : (
-                    <AgriVisual serviceId={service.id} alt={service.name[language]} />
+                    <AgriVisual serviceId={service.id} alt={service.imageAlt[language]} />
                   )}
 
                   <div className="absolute inset-0 bg-gradient-to-t from-agri-950/85 via-transparent to-transparent" />
@@ -119,6 +132,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
                         <Sparkles className="w-3 h-3" />
                         {t.services.popularTag}
                       </span>
+                    )}
+                    {service.demoVideoPreviewUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveVideoService(service)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/95 hover:bg-amberGold-100 text-agri-950 text-xs font-bold shadow-md transition-colors"
+                      >
+                        <PlayCircle className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>{t.services.watchDemoVideo}</span>
+                      </button>
                     )}
                   </div>
 
@@ -176,6 +199,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
 
                   {/* Actions for this service */}
                   <div className="space-y-2 pt-1">
+                    {service.demoVideoPreviewUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveVideoService(service)}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amberGold-100 hover:bg-amberGold-200 text-agri-950 text-xs sm:text-sm font-bold border border-amberGold-300 transition-colors tap-target"
+                      >
+                        <PlayCircle className="w-4 h-4 text-agri-800" />
+                        <span>{t.services.watchDemoVideo}</span>
+                      </button>
+                    )}
+
                     {onRequestService && (
                       <button
                         type="button"
@@ -225,6 +259,75 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onRequestServi
           </a>
         </div>
       </div>
+
+      {/* On-demand Client Demo Video Modal (no autoplay, lazy-loaded only on click) */}
+      {activeVideoService && activeVideoService.demoVideoPreviewUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.services.videoModalTitle}
+          className="fixed inset-0 z-50 bg-agri-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setActiveVideoService(null)}
+        >
+          <div
+            className="w-full max-w-3xl bg-white rounded-2xl overflow-hidden shadow-2xl border border-agri-300 animate-fadeIn"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 sm:px-5 py-3.5 bg-agri-900 text-white flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <PlayCircle className="w-5 h-5 text-amberGold-400 shrink-0" />
+                <h3 className="text-sm sm:text-base font-bold truncate">
+                  {activeVideoService.name[language]} — {t.services.videoModalTitle}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveVideoService(null)}
+                aria-label={t.services.closeVideoModal}
+                className="p-1.5 rounded-lg hover:bg-agri-800 text-agri-100 hover:text-white tap-target flex items-center justify-center"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="aspect-video bg-agri-950 w-full">
+              <iframe
+                src={activeVideoService.demoVideoPreviewUrl}
+                title={t.services.videoModalTitle}
+                allow="fullscreen"
+                loading="lazy"
+                className="w-full h-full border-0"
+              />
+            </div>
+
+            <div className="px-4 sm:px-5 py-3 bg-cream-50 border-t border-agri-200 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-agri-700 font-medium">
+                {businessConfig.businessName[language]}
+              </span>
+              <div className="flex items-center gap-2.5">
+                {activeVideoService.demoVideoUrl && (
+                  <a
+                    href={activeVideoService.demoVideoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-agri-800 hover:bg-agri-900 text-white text-xs font-bold"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 text-amberGold-300" />
+                    <span>{t.services.openVideoExternal}</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setActiveVideoService(null)}
+                  className="px-3.5 py-2 rounded-lg bg-white hover:bg-agri-100 text-agri-900 text-xs font-bold border border-agri-300"
+                >
+                  {t.services.closeVideoModal}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

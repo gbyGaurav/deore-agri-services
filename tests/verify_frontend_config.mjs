@@ -101,6 +101,31 @@ test('SEO files have no yourdomain.com placeholder', () => {
   assert.doesNotMatch(robots + sitemap, /yourdomain\.com/);
 });
 
+test('local agricultural images exist in public and dist without unstable external URLs or video autoplay', () => {
+  const heroTsx = fs.readFileSync(path.join(root, 'src/components/Hero.tsx'), 'utf8');
+  const aboutTsx = fs.readFileSync(path.join(root, 'src/components/AboutSection.tsx'), 'utf8');
+  const servicesTs = fs.readFileSync(path.join(root, 'src/config/services.ts'), 'utf8');
+  const servicesTsx = fs.readFileSync(path.join(root, 'src/components/ServicesSection.tsx'), 'utf8');
+
+  assert.doesNotMatch(heroTsx + aboutTsx + servicesTs, /unsplash\.com/);
+  assert.doesNotMatch(servicesTsx, /autoPlay\s*=|autoplay\s*=|allow=["'][^"']*autoplay/i);
+  assert.match(servicesTs, /1R_eJGXrrZgPooK4XpxRfnNFixebEmdU7/);
+  assert.ok(fs.existsSync(path.join(root, 'docs/IMAGE_CREDITS_AND_LICENSES.md')));
+
+  for (const rel of [
+    'images/hero/maharashtra-tractor-ploughing.webp',
+    'images/about/indian-tractor-field.webp',
+    'images/services/rotavator-demo.webp',
+    'images/services/tiller-cultivator.webp',
+    'images/services/bed-shaping.webp',
+    'images/services/vakhar-disc-harrow.webp',
+    'images/services/ploughing-nangarani.webp',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, 'public', rel)), `Missing public asset: ${rel}`);
+    assert.ok(fs.existsSync(path.join(root, 'dist', rel)), `Missing dist asset: ${rel}`);
+  }
+});
+
 test('compiled Tailwind CSS includes amberGold shades and animations', () => {
   const distAssets = path.join(root, 'dist/assets');
   const cssFile = fs.readdirSync(distAssets).find((f) => f.endsWith('.css'));

@@ -34,10 +34,20 @@ export interface ServiceItem {
     en: string;
   };
   category: ServiceCategory;
-  /** Primary verified photo URL with automatic SVG illustration fallback on error. */
+  /** Local verified image asset path (falls back to SVG illustration when absent or on error). */
   imageUrl?: string;
+  /** Descriptive alt text in Marathi and English for accessibility. */
+  imageAlt: {
+    mr: string;
+    en: string;
+  };
   /** Optional local photograph override path. */
   optionalImageUrl?: string;
+  /** Optional client demonstration video URL and iframe preview URL (no autoplay). */
+  demoVideoUrl?: string;
+  demoVideoPreviewUrl?: string;
+  /** Distinguishes client's own photo/video vs licensed reference photo vs SVG illustration. */
+  visualKind: 'client-demo' | 'licensed-reference' | 'illustration';
   iconName: 'RotateCw' | 'Layers' | 'Grid' | 'Compass' | 'Truck' | 'Shovel';
   popular?: boolean;
 }

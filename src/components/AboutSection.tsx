@@ -4,8 +4,7 @@ import { businessConfig, getWhatsAppGeneralLink } from '../config/business';
 import { CheckCircle, Phone, MessageCircle, Heart, Tractor } from 'lucide-react';
 import { AboutFarmIllustration } from './illustrations/AgriIllustrations';
 
-const ABOUT_IMAGE_URL =
-  'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=900&q=80';
+const ABOUT_IMAGE_URL = '/images/about/indian-tractor-field.webp';
 
 export const AboutSection: React.FC = () => {
   const { language, t } = useLanguage();
@@ -21,9 +20,14 @@ export const AboutSection: React.FC = () => {
               {!imgFailed ? (
                 <img
                   src={ABOUT_IMAGE_URL}
-                  alt="Bharat Yashwant Deore - Deore Tractor & Agricultural Services"
+                  alt={
+                    language === 'mr'
+                      ? 'भारतीय शेतात ट्रॅक्टरद्वारे जमीन मशागत — देवरे ट्रॅक्टर व कृषी सेवा'
+                      : 'Tractor cultivating farmland in India — Deore Tractor & Agricultural Services'
+                  }
+                  loading="lazy"
                   onError={() => setImgFailed(true)}
-                  className="w-full h-[400px] sm:h-[480px] object-cover filter brightness-95"
+                  className="w-full h-[400px] sm:h-[480px] object-cover object-center filter brightness-95"
                 />
               ) : (
                 <div className="w-full h-[400px] sm:h-[480px]">

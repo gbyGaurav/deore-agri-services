@@ -13,8 +13,7 @@ import {
 } from 'lucide-react';
 import { HeroFieldIllustration } from './illustrations/AgriIllustrations';
 
-const HERO_IMAGE_URL =
-  'https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=1920&q=85';
+const HERO_IMAGE_URL = '/images/hero/maharashtra-tractor-ploughing.webp';
 
 export const Hero: React.FC = () => {
   const { language, t } = useLanguage();
@@ -30,7 +29,11 @@ export const Hero: React.FC = () => {
         {!imgFailed ? (
           <img
             src={HERO_IMAGE_URL}
-            alt="Tractor in agricultural field - Deore Tractor & Agricultural Services"
+            alt={
+              language === 'mr'
+                ? 'महाराष्ट्रातील शेतात ट्रॅक्टरद्वारे मशागत — देवरे ट्रॅक्टर व कृषी सेवा'
+                : 'Indian tractor ploughing farmland in Maharashtra — Deore Tractor & Agricultural Services'
+            }
             onError={() => setImgFailed(true)}
             className="w-full h-full object-cover object-center scale-105 transform animate-subtleZoom filter brightness-95"
           />
